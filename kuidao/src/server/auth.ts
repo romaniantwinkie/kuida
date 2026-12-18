@@ -16,7 +16,7 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export type Session = {
   user: { id: string; email: string; name: string | null; kind: "agency" | "caregiver" | "admin" };
-  agency: { id: string; name: string; status: "pending" | "approved" | "suspended"; role: "owner" | "scheduler"; timezone: string } | null;
+  agency: { id: string; name: string; status: "pending" | "approved" | "suspended"; statusReason: string | null; role: "owner" | "scheduler"; timezone: string } | null;
 };
 
 /** Sends a 6-digit login code. Returns false when the email has asked too often. */
@@ -79,7 +79,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
   let agency: Session["agency"] = null;
   if (u.kind === "agency") {
     const [a] = await sql<NonNullable<Session["agency"]>[]>`
-      select a.id, a.name, a.status, m.role, a.timezone from agency_members m join agencies a on a.id = m.agency_id
+      select a.id, a.name, a.status, a.status_reason, m.role, a.timezone from agency_members m join agencies a on a.id = m.agency_id
       where m.user_id = ${u.id} order by m.created_at limit 1`;
     agency = a ?? null;
   }
