@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AppSidebar, AppTopbar, type Account } from "@/components/app-nav";
+import { AgencyStatusBanner } from "@/components/agency-status-banner";
 import { CommandPalette } from "@/components/command-palette";
 import { SampleDataBanner } from "@/components/sample-data-banner";
 import { getSession } from "@/server/auth";
@@ -23,6 +24,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       <div className="min-w-0 flex-1">
         <AppTopbar account={account} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {s?.agency && <AgencyStatusBanner status={s.agency.status} reason={s.agency.statusReason} />}
           {account && <SampleDataBanner />}
           {children}
         </main>

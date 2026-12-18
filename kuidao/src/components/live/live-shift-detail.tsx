@@ -4,13 +4,19 @@ import { Badge } from "@/components/ui/badge";
 import { fmt12 } from "@/lib/time";
 import type { Session } from "@/server/auth";
 import { rankForLiveShift } from "@/server/matching";
+import { offerableCaregivers, shiftOffers } from "@/server/offer-queries";
 import type { getShift } from "@/server/queries";
 import { LiveMatchList } from "./live-match-list";
+import { ShiftOffersPanel } from "./shift-offers-panel";
 
 type S = NonNullable<Awaited<ReturnType<typeof getShift>>>;
 
 export async function LiveShiftDetail({ s, shift }: { s: Session & { agency: NonNullable<Session["agency"]> }; shift: S }) {
-  const r = await rankForLiveShift(s.agency.id, shift);
+  const [r, caregivers, offers] = await Promise.all([
+    rankForLiveShift(s.agency.id, shift),
+    offerableCaregivers(s.agency.id),
+    shiftOffers(s.agency.id, shift.id),
+  ]);
   const facts = [
     { icon: CalendarClock, label: `${shift.dayLabel} · ${fmt12(shift.start)}–${fmt12(shift.end)}` },
     { icon: MapPin, label: `${shift.area} · ${shift.zip}` },
@@ -37,6 +43,16 @@ export async function LiveShiftDetail({ s, shift }: { s: Session & { agency: Non
           </li>
         ))}
       </ul>
+      <div className="mt-6">
+        <ShiftOffersPanel
+          shiftId={shift.id}
+          open={(shift.status === "open" || shift.status === "outreach") && !shift.past}
+          approved={s.agency.status === "approved"}
+          caregivers={caregivers}
+          offers={offers}
+          timeZone={s.agency.timezone}
+        />
+      </div>
       <div className="mt-6">
         {r.noLocation ? (
           <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">

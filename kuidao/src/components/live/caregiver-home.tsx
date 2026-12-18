@@ -19,6 +19,7 @@ import { toProfilePhoto } from "@/lib/photo";
 import { cn } from "@/lib/cn";
 import { signOut } from "@/server/actions/auth";
 import { saveProfile, setVisible, type ProfileInput } from "@/server/actions/caregiver";
+import { TextOffersSwitch } from "./text-offers-switch";
 import type { CaregiverProfile } from "@/server/queries";
 import { ProfileFlipCard } from "@/components/profile-flip-card";
 
@@ -26,7 +27,23 @@ const chip = (on: boolean) =>
   cn("min-h-11 rounded-full border px-4 text-sm font-medium transition-colors", on ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface hover:bg-surface-2");
 
 /** Signed-in caregiver home: what agencies see, visibility, and profile editing. */
-export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, docCount }: { profile: CaregiverProfile; cardUrl: string; connections: React.ReactNode; vault: React.ReactNode; docCount: number }) {
+export function LiveCaregiverHome({
+  profile: p,
+  cardUrl,
+  connections,
+  vault,
+  docCount,
+  texting,
+  consent,
+}: {
+  profile: CaregiverProfile;
+  cardUrl: string;
+  connections: React.ReactNode;
+  vault: React.ReactNode;
+  docCount: number;
+  texting: React.ComponentProps<typeof TextOffersSwitch>["state"];
+  consent: { en: string; es: string };
+}) {
   const t = useT();
   const [lang] = useLang();
   const es = lang === "es";
@@ -91,6 +108,9 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
               {p.visible ? t({ en: "Hide my profile", es: "Ocultar mi perfil" }) : t({ en: "Show my profile to nearby agencies", es: "Mostrar mi perfil a agencias cercanas" })}
             </Button>
           </section>
+
+          {/* Shift offers by text */}
+          <TextOffersSwitch state={texting} consent={consent} onEditProfile={() => setEditing(true)} />
 
           {/* What agencies see */}
           <section className="rounded-3xl border border-line bg-surface p-5">
@@ -283,7 +303,8 @@ function ProfileForm({ profile: p, es, onClose }: { profile: CaregiverProfile; e
           inputMode="tel"
           value={v.mobile ?? ""}
           onValue={(x) => set({ mobile: x })}
-          hint={t({ en: "For text offers, coming soon. Agencies never see it.", es: "Para ofertas por texto, muy pronto. Las agencias no lo ven." })}
+          serverError={fe("mobile")}
+          hint={t({ en: "For shift offers by text. If you change it, turn texts on again for the new number. Agencies never see it.", es: "Para ofertas por texto. Si lo cambias, vuelve a activar los textos para el número nuevo. Las agencias no lo ven." })}
           autoComplete="tel"
         />
         <fieldset>

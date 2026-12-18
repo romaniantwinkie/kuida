@@ -8,6 +8,8 @@ import { getSession } from "@/server/auth";
 import { audit } from "@/server/db";
 import { caregiverForAgency, documentsForAgency } from "@/server/queries";
 import { AgencyCaregiverDocs } from "@/components/live/agency-caregiver-docs";
+import { ScreenedOn } from "@/components/live/screened-on";
+import { offerableCaregivers } from "@/server/offer-queries";
 
 export const metadata = { title: "Caregiver profile" };
 
@@ -28,7 +30,8 @@ export default async function CaregiverProfilePage({ params }: { params: Promise
   const p = await caregiverForAgency(id);
   if (!p) notFound();
   await audit("caregiver.profile_viewed", { caregiver: id }, { agencyId: s.agency.id, userId: s.user.id });
-  const docs = await documentsForAgency(s.agency.id, id);
+  const [docs, connected] = await Promise.all([documentsForAgency(s.agency.id, id), offerableCaregivers(s.agency.id)]);
+  const link = connected.find((c) => c.caregiverId === id);
   const name = `${p.firstName} ${p.lastInitial}.`;
   return (
     <>
@@ -62,6 +65,7 @@ export default async function CaregiverProfilePage({ params }: { params: Promise
               <p className="mt-2 text-sm leading-relaxed">{p.bio}</p>
             </Card>
           )}
+          {link && <ScreenedOn caregiverId={id} firstName={p.firstName} screenedOn={link.screenedOn} textsOn={link.textsOn} />}
           <AgencyCaregiverDocs caregiverId={id} firstName={p.firstName} checklist={docs.checklist} shared={docs.shared} inVault={docs.inVault} requested={docs.requested} connection={docs.connection} />
           <p className="flex items-start gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">
             <Lock className="mt-0.5 size-4 shrink-0" />
