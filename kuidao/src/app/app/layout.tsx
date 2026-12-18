@@ -20,7 +20,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   return (
     <div className="flex min-h-screen">
       <AppSidebar account={account} />
-      <CommandPalette />
+      <CommandPalette live={Boolean(account)} />
       <div className="min-w-0 flex-1">
         <AppTopbar account={account} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

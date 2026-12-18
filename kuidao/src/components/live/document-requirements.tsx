@@ -229,11 +229,11 @@ export function DocumentRequirements({ initial, customized, canEdit, live }: { i
         )}
         <Card className="p-5 text-sm text-muted">
           <p className="flex items-center gap-2 font-semibold text-ink">
-            <Lock className="size-4" /> About sensitive documents
+            <Lock className="size-4" /> What Cercana never holds
           </p>
           <p className="mt-2">
-            Social Security cards, work authorization and bank details never appear on a caregiver&apos;s profile. The caregiver shares them only after you&apos;ve
-            connected and they approve, view-only and logged.
+            Social Security cards and numbers, bank details, immigration papers and W-9s. Collect those in your payroll or HR system when you onboard the caregiver.
+            Everything else is shared only when the caregiver chooses, view-only and logged.
           </p>
         </Card>
       </div>

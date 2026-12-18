@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarPlus, Clock, MessageSquareText, Search, UserPlus } from "lucide-react";
+import { ArrowRight, CalendarPlus, CheckCircle2, Circle, Clock } from "lucide-react";
 import { PageHead } from "@/components/page-head";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -7,9 +7,10 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { fmt12 } from "@/lib/time";
 import type { Session } from "@/server/auth";
 import { listShifts, shiftStats } from "@/server/queries";
+import { setupProgress, type SetupProgress } from "@/server/record-queries";
 
 export async function LiveToday({ s }: { s: Session & { agency: NonNullable<Session["agency"]> } }) {
-  const [stats, shifts] = await Promise.all([shiftStats(s.agency.id), listShifts(s.agency.id, s.agency.timezone)]);
+  const [stats, shifts, progress] = await Promise.all([shiftStats(s.agency.id), listShifts(s.agency.id, s.agency.timezone), setupProgress(s.agency.id)]);
   const upcoming = shifts.filter((x) => (x.status === "open" || x.status === "outreach") && !x.past).slice(0, 6);
   const first = (s.user.name ?? "").split(" ")[0];
   const tiles = [
@@ -48,8 +49,9 @@ export async function LiveToday({ s }: { s: Session & { agency: NonNullable<Sess
           ) : (
             <ul className="divide-y divide-line">
               {upcoming.map((x) => (
-                <li key={x.id} className="flex items-center gap-4 px-5 py-3">
-                  <Clock className="size-4 shrink-0 text-muted" />
+                <li key={x.id}>
+                  <Link href={`/app/shifts/${x.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-surface-2">
+                  <Clock aria-hidden="true" className="size-4 shrink-0 text-muted" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{x.area}</p>
                     <p className="text-sm text-muted tabular-nums">
@@ -59,40 +61,76 @@ export async function LiveToday({ s }: { s: Session & { agency: NonNullable<Sess
                   <Badge tone="accent" dot>
                     Open
                   </Badge>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-        <div className="space-y-4">
-          <Card className="p-5">
-            <p className="font-semibold">Set up your office</p>
-            <ul className="mt-3 space-y-1 text-sm">
-              <li>
-                <Link href="/app/shifts?new=1" className="flex min-h-11 items-center gap-3 rounded-xl px-2 hover:bg-surface-2">
-                  <CalendarPlus className="size-4 text-brand" /> Add an open shift
-                </Link>
-              </li>
-              <li>
-                <Link href="/app/team" className="flex min-h-11 items-center gap-3 rounded-xl px-2 hover:bg-surface-2">
-                  <UserPlus className="size-4 text-brand" /> Invite your schedulers
-                </Link>
-              </li>
-            </ul>
-          </Card>
-          <Card className="p-5">
-            <p className="font-semibold">Coming next</p>
-            <ul className="mt-3 space-y-3 text-sm text-muted">
-              <li className="flex gap-3">
-                <Search className="mt-0.5 size-4 shrink-0" /> Find verified caregivers near each shift, beyond your roster
-              </li>
-              <li className="flex gap-3">
-                <MessageSquareText className="mt-0.5 size-4 shrink-0" /> Text offers in English or Spanish; see who's interested and connect
-              </li>
-            </ul>
-          </Card>
-        </div>
+        <GetStarted progress={progress} />
       </div>
     </>
+  );
+}
+
+/** The five steps from a new office to a shift covered by text, ticked from the office's real data. */
+function GetStarted({ progress: p }: { progress: SetupProgress }) {
+  const steps = [
+    { done: p.verified, label: "License verified", hint: p.verified ? "Caregivers see you as verified" : "We check it within one business day", href: null },
+    { done: p.shifts > 0, label: "Add your first shift", hint: "Area, time, role and pay", href: "/app/shifts?new=1" },
+    { done: p.connected > 0, label: "Connect caregivers", hint: p.connected ? `${p.connected} connected` : "Import your roster or find caregivers nearby", href: "/app/roster" },
+    { done: p.screened > 0, label: "Record a screening date", hint: p.screened ? `${p.screened} screened` : "Open a connected caregiver and add the date", href: "/app/roster" },
+    { done: p.offersSent > 0, label: "Send a text offer", hint: "From an open shift, pick who gets it", href: "/app/shifts" },
+  ];
+  const doneCount = steps.filter((x) => x.done).length;
+  if (doneCount === steps.length)
+    return (
+      <Card className="p-5">
+        <p className="flex items-center gap-2 font-semibold">
+          <CheckCircle2 aria-hidden="true" className="size-5 text-ok" /> Your office is set up
+        </p>
+        <p className="mt-2 text-sm text-muted">Every offer and reply is in the Record.</p>
+        <Link href="/app/compliance" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand hover:underline">
+          Open the Record <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </Card>
+    );
+  return (
+    <Card className="p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-semibold">Get started</p>
+        <p className="text-sm tabular-nums text-muted">
+          {doneCount} of {steps.length}
+        </p>
+      </div>
+      <div className="mt-3 h-1.5 rounded-full bg-surface-2" aria-hidden="true">
+        <div className="h-full origin-left rounded-full bg-brand transition-transform duration-300" style={{ transform: `scaleX(${doneCount / steps.length})` }} />
+      </div>
+      <ol className="mt-4 space-y-1">
+        {steps.map((x) => {
+          const body = (
+            <>
+              {x.done ? <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-ok" /> : <Circle aria-hidden="true" className="size-5 shrink-0 text-muted" />}
+              <span className="min-w-0">
+                <span className={x.done ? "block text-sm text-muted line-through decoration-muted/40" : "block text-sm font-medium"}>{x.label}</span>
+                <span className="block text-xs text-muted">{x.hint}</span>
+              </span>
+              <span className="sr-only">{x.done ? "Done" : "Not done yet"}</span>
+            </>
+          );
+          return (
+            <li key={x.label}>
+              {x.href && !x.done ? (
+                <Link href={x.href} className="flex min-h-11 items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2">
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex min-h-11 items-center gap-3 px-2 py-1.5">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
   );
 }

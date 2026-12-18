@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState, useTransition } from "react";
-import { Bell, Camera, Eye, EyeOff, FileText, LogOut, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { Camera, Eye, EyeOff, FileText, LogOut, MapPin, Pencil, ShieldCheck } from "lucide-react";
 import { LangToggle } from "@/components/lang-toggle";
 import { Wordmark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -17,6 +17,7 @@ import { DAYS, DAYS_ES } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
 import { toProfilePhoto } from "@/lib/photo";
 import { cn } from "@/lib/cn";
+import { InstallApp } from "@/components/pwa/install-app";
 import { signOut } from "@/server/actions/auth";
 import { saveProfile, setVisible, type ProfileInput } from "@/server/actions/caregiver";
 import { TextOffersSwitch } from "./text-offers-switch";
@@ -35,6 +36,7 @@ export function LiveCaregiverHome({
   docCount,
   texting,
   consent,
+  offers,
 }: {
   profile: CaregiverProfile;
   cardUrl: string;
@@ -42,6 +44,7 @@ export function LiveCaregiverHome({
   vault: React.ReactNode;
   docCount: number;
   texting: React.ComponentProps<typeof TextOffersSwitch>["state"];
+  offers: React.ReactNode;
   consent: { en: string; es: string };
 }) {
   const t = useT();
@@ -76,6 +79,14 @@ export function LiveCaregiverHome({
           <h1 className="pt-2 text-3xl font-semibold tracking-tight">
             {t({ en: "Hi", es: "Hola" })}, {p.firstName}
           </h1>
+
+          <InstallApp />
+
+          {/* Offers that came by text */}
+          {offers}
+
+          {/* Agencies asking to connect */}
+          {connections}
 
           {/* Visibility */}
           <section className={cn("rounded-3xl border p-5", p.visible ? "border-brand/30 bg-brand-soft/60" : "border-line bg-surface")}>
@@ -158,9 +169,6 @@ export function LiveCaregiverHome({
             </p>
           </section>
 
-          {/* Agencies asking to connect */}
-          {connections}
-
           {/* Documents */}
           {vault}
 
@@ -184,20 +192,6 @@ export function LiveCaregiverHome({
                 qrText: cardUrl,
               }}
             />
-          </section>
-
-          {/* Offers */}
-          <section className="rounded-3xl border border-line bg-surface p-5">
-            <div className="flex items-center gap-3">
-              <Bell className="size-5 text-muted" />
-              <p className="font-semibold">{t({ en: "Shift offers", es: "Ofertas de turnos" })}</p>
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              {t({
-                en: "No offers yet. When an agency near you has a shift that fits your days and role, it shows up here with the pay and distance.",
-                es: "Aún no hay ofertas. Cuando una agencia cerca tenga un turno para tus días y rol, aparece aquí con el pago y la distancia.",
-              })}
-            </p>
           </section>
 
         </main>

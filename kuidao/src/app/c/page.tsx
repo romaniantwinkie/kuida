@@ -7,6 +7,8 @@ import { CaregiverVault } from "@/components/live/caregiver-vault";
 import { ConnectionRequests } from "@/components/live/connection-requests";
 import { textingState } from "@/server/offer-queries";
 import { CONSENT_WORDING } from "@/server/sms-core";
+import { myOffers } from "@/server/record-queries";
+import { MyOffers } from "@/components/live/my-offers";
 
 export const metadata = { title: "My shifts" };
 
@@ -16,7 +18,7 @@ export default async function CaregiverAppPage() {
   if (s.user.kind !== "caregiver") redirect("/app");
   const profile = await caregiverProfile(s.user.id);
   if (!profile) redirect("/caregivers/signup");
-  const [conns, vault, texting] = await Promise.all([connectionsForCaregiver(s.user.id), caregiverVault(s.user.id), textingState(s.user.id)]);
+  const [conns, vault, texting, offers] = await Promise.all([connectionsForCaregiver(s.user.id), caregiverVault(s.user.id), textingState(s.user.id), myOffers(s.user.id)]);
   return (
     <LiveCaregiverHome
       profile={profile}
@@ -26,6 +28,7 @@ export default async function CaregiverAppPage() {
       docCount={vault.docs.length}
       texting={texting}
       consent={CONSENT_WORDING}
+      offers={<MyOffers offers={offers} />}
     />
   );
 }

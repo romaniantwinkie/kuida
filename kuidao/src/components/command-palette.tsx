@@ -14,12 +14,12 @@ const PAGES: Item[] = [
   { id: "p-shifts", label: "Shifts", hint: "Page", href: "/app/shifts", icon: CalendarRange },
   { id: "p-find", label: "Find caregivers by address", hint: "Page", href: "/app/search", icon: Search },
   { id: "p-roster", label: "Roster", hint: "Page", href: "/app/roster", icon: Users },
-  { id: "p-msg", label: "Messages", hint: "Page", href: "/app/messages", icon: MessageSquare },
-  { id: "p-log", label: "Compliance log", hint: "Page", href: "/app/compliance", icon: FileClock },
-  { id: "p-copilot", label: "Copilot", hint: "Page", href: "/app/copilot", icon: Bot },
+  { id: "p-log", label: "Record", hint: "Page", href: "/app/compliance", icon: FileClock },
+  { id: "p-docs", label: "Required documents", hint: "Page", href: "/app/settings", icon: FileClock },
 ];
 
-const ITEMS: Item[] = [
+/** The public demo also searches its sample shifts and caregivers. A signed-in office only gets pages, never sample data. */
+const DEMO_ITEMS: Item[] = [
   ...PAGES,
   ...SHIFTS.map((s) => ({ id: s.id, label: `${clientById(s.clientId).alias} · ${s.role} · ${shiftLabel(s)}`, hint: "Shift", href: `/app/shifts/${s.id}`, icon: CalendarRange })),
   ...CAREGIVERS.map((c) => ({ id: c.id, label: `${c.firstName} ${c.lastInitial}. · ${c.role} · ${c.area}`, hint: "Message", href: `/app/messages?with=${c.id}`, icon: User })),
@@ -35,7 +35,8 @@ export function useModKey() {
 }
 
 /** ⌘K / Ctrl+K: jump to any page, shift or caregiver. */
-export function CommandPalette() {
+export function CommandPalette({ live = false }: { live?: boolean }) {
+  const ITEMS = live ? PAGES : DEMO_ITEMS;
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");

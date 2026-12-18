@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, CalendarRange, FileCheck2, FileClock, Home, LogOut, MessageSquare, Search, UserPlus, Users } from "lucide-react";
+import { CalendarRange, FileCheck2, FileClock, Home, LogOut, Search, UserPlus, Users } from "lucide-react";
 import { signOut } from "@/server/actions/auth";
 import { Logo } from "@/components/logo";
 import { OfficeSwitcher } from "@/components/office-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/cn";
 import { SHIFTS } from "@/lib/data";
-import { unreadCount } from "@/lib/messages";
 import { IconButton } from "@/components/ui/icon-button";
 import { useModKey } from "@/components/command-palette";
 
@@ -23,9 +22,7 @@ export const APP_NAV = [
   { href: "/app/shifts", label: "Shifts", icon: CalendarRange, count: open },
   { href: "/app/search", label: "Find caregivers", icon: Search },
   { href: "/app/roster", label: "Roster", icon: Users },
-  { href: "/app/messages", label: "Messages", icon: MessageSquare, count: unreadCount },
-  { href: "/app/copilot", label: "Copilot", icon: Bot },
-  { href: "/app/compliance", label: "Compliance log", icon: FileClock },
+  { href: "/app/compliance", label: "Record", icon: FileClock },
   { href: "/app/settings", label: "Required documents", icon: FileCheck2 },
 ];
 
@@ -33,7 +30,7 @@ const openSearch = () => window.dispatchEvent(new Event("cercana:command"));
 
 function navFor(account?: Account) {
   if (!account) return APP_NAV;
-  const nav = APP_NAV.map((n) => (n.href === "/app/shifts" ? { ...n, count: account.openShifts } : n.href === "/app/messages" ? { ...n, count: 0 } : n));
+  const nav = APP_NAV.map((n) => (n.href === "/app/shifts" ? { ...n, count: account.openShifts } : n));
   return [...nav, { href: "/app/team", label: "Team", icon: UserPlus, count: 0 }];
 }
 

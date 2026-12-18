@@ -220,10 +220,6 @@ function DemoToday() {
         </div>
       </Card>
 
-      <Link href="/app/copilot" className="mt-6 flex items-center gap-3 rounded-2xl border border-dashed border-line p-4 text-sm text-muted transition hover:border-brand hover:text-ink">
-        <Bot className="size-5 text-brand" /> Ask Copilot: “Who&apos;s free this weekend?”
-        <ArrowRight className="ml-auto size-4" />
-      </Link>
     </>
   );
 }

@@ -114,7 +114,7 @@ export function MatchBoard({
       const wave = queue.slice(w * waveSize, (w + 1) * waveSize);
       const names = wave.map((m) => m.caregiver.firstName).join(", ");
       push(step, {
-        text: `Wave ${w + 1} → ${names} · SMS + app push, Spanish/English`,
+        text: `Texts → ${names} · Spanish/English`,
         tone: "info",
         icon: "send",
       });
@@ -147,7 +147,7 @@ export function MatchBoard({
       }
       if (yes.length < INTERESTED_GOAL && (w + 1) * waveSize < queue.length) {
         step += 0.6;
-        push(step, { text: `${yes.length} interested so far — sending the next wave`, tone: "warn", icon: "clock" });
+        push(step, { text: `${yes.length} replied so far, texting the next few`, tone: "warn", icon: "clock" });
         step += 0.6;
       }
     }
@@ -329,7 +329,7 @@ export function MatchBoard({
                 )}
               </span>
             }
-            subtitle="Offers go out in waves until enough caregivers are interested. You choose who to talk to."
+            subtitle="Sample run with demo caregivers. In your office, you pick who gets the text and the first to reply 1 takes the shift."
             action={
               events.length > 0 && (
                 <span className="rounded-full bg-surface-2 px-3 py-1 font-mono text-xs tabular-nums">{simClock(lastStep)}</span>
@@ -372,7 +372,7 @@ export function MatchBoard({
               <>
                 <div className="text-sm">
                   <label className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-4">
-                    Caregivers per wave
+                    Texts at a time
                     <select value={waveSize} onChange={(e) => setWaveSize(Number(e.target.value))} disabled={running} className="min-h-11 bg-transparent font-semibold">
                       <option value={1}>1</option>
                       <option value={3}>3</option>
@@ -394,7 +394,7 @@ export function MatchBoard({
             <div className="flex gap-2">
               {!running && !done && events.length === 0 && (
                 <Button onClick={start} className="flex-1" disabled={queue.length === 0}>
-                  <Play className="size-4" /> Start outreach ({Math.min(waveSize, queue.length)} first)
+                  <Play className="size-4" /> Run the sample ({Math.min(waveSize, queue.length)} first)
                 </Button>
               )}
               {(running || events.length > 0) && (
