@@ -25,10 +25,10 @@ const ok = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("ok -"
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
   const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   const tag = Date.now().toString(36);
-  const owner = `owner-${tag}@sunrise.test`;
+  const owner = `owner-${tag}@mangrove.test`;
   // ---- agency signup
   await p.goto(`${BASE}/signup/agency`);
-  await p.getByLabel("Agency legal name").fill("Sunrise Home Health");
+  await p.getByLabel("Agency legal name").fill("Mangrove Lane Home Care");
   await p.getByLabel("Office ZIP code").fill("33125");
   await p.getByLabel(/license number/).fill("HHA-299991234");
   await p.getByLabel("Work email").fill(owner);
@@ -78,7 +78,7 @@ const ok = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("ok -"
   await p.screenshot({ path: `${shots}/3-shifts.png` });
   // ---- team
   await p.goto(`${BASE}/app/team`);
-  const sched = `sched-${tag}@sunrise.test`;
+  const sched = `sched-${tag}@mangrove.test`;
   await p.getByLabel("Work email").fill(sched); await p.getByRole("button", { name: "Send invite" }).click();
   await p.getByText(sched).first().waitFor(); ok(true, "teammate invited");
   // sample-data banner on not-yet-live pages
@@ -145,7 +145,7 @@ const ok = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("ok -"
   await h.goto(`${BASE}/#demo`); await h.locator("#demo").getByRole("button", { pressed: false }).nth(1).click();
   await h.waitForLoadState("networkidle"); await h.waitForTimeout(800);
   await h.locator("#demo button:not([disabled])").filter({ hasText: /^\d{1,2}:\d{2} (AM|PM)$/ }).first().click();
-  await h.getByLabel("Your name").fill("Ana Martínez"); await h.getByLabel("Work email").fill(`demo-${tag}@sunrise.test`); await h.getByLabel("Agency").fill("Sunrise Home Health");
+  await h.getByLabel("Your name").fill("Ana Martínez"); await h.getByLabel("Work email").fill(`demo-${tag}@mangrove.test`); await h.getByLabel("Agency").fill("Mangrove Lane Home Care");
   await h.getByRole("button", { name: /^Book / }).click(); await h.getByText("You're booked for").waitFor(); ok(true, "demo booked from the homepage");
   // signed-out demo still works
   const d = await b.newPage(); await d.goto(`${BASE}/app`); await d.getByText("Demo data").first().waitFor(); ok(true, "signed-out /app still shows demo");

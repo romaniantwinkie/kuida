@@ -37,22 +37,22 @@ const DOCS: Doc[] = DEFAULT_DOCUMENTS.map((d): Doc => {
 
 const START_AGENCIES: Agency[] = [
   // asks = that agency's own checklist (it edits it in Settings).
-  { id: "a1", name: "Sunrise Home Health", verified: true, connected: true, asks: DEFAULT_DOCUMENTS.map((d) => d.key), docs: ["license", "drivers_license", "cpr", "physical_exam", "inservice_12h", "adrd", "work_authorization", "ssn_card"], daysLeft: 24 },
-  { id: "a2", name: "Bayside Care Partners", verified: true, connected: false, asks: ["license", "cpr", "physical_exam", "liability_insurance", "adrd", "ssn_card"], docs: ["license", "cpr"], daysLeft: 9 },
-  { id: "a3", name: "Golden Years Home Care", verified: false, connected: false, asks: ["license", "cpr", "drivers_license"], docs: [], daysLeft: null },
+  { id: "a1", name: "Mangrove Lane Home Care", verified: true, connected: true, asks: DEFAULT_DOCUMENTS.map((d) => d.key), docs: ["license", "drivers_license", "cpr", "physical_exam", "inservice_12h", "adrd", "work_authorization", "ssn_card"], daysLeft: 24 },
+  { id: "a2", name: "Bluepalm Care Partners", verified: true, connected: false, asks: ["license", "cpr", "physical_exam", "liability_insurance", "adrd", "ssn_card"], docs: ["license", "cpr"], daysLeft: 9 },
+  { id: "a3", name: "Seagrape Home Health", verified: false, connected: false, asks: ["license", "cpr", "drivers_license"], docs: [], daysLeft: null },
 ];
 
-const START_REQUESTS: Request[] = [{ id: "r1", agency: "Golden Years Home Care", doc: "physical_exam" }];
+const START_REQUESTS: Request[] = [{ id: "r1", agency: "Seagrape Home Health", doc: "physical_exam" }];
 
 const FORMS = [
   // Caregivers are independent contractors: W-9 (not I-9 / W-4), plus the agency's contractor agreement.
-  { id: "w9", name: { en: "W-9 · taxpayer ID for 1099", es: "W-9 · número fiscal para el 1099" }, from: "Sunrise Home Health" },
-  { id: "ica", name: { en: "Independent contractor agreement", es: "Acuerdo de contratista independiente" }, from: "Sunrise Home Health" },
+  { id: "w9", name: { en: "W-9 · taxpayer ID for 1099", es: "W-9 · número fiscal para el 1099" }, from: "Mangrove Lane Home Care" },
+  { id: "ica", name: { en: "Independent contractor agreement", es: "Acuerdo de contratista independiente" }, from: "Mangrove Lane Home Care" },
 ];
 
 const LOG = [
-  { who: "Sunrise Home Health", what: { en: "viewed CPR certificate", es: "vio Certificado de CPR" }, when: { en: "Today, 8:14a", es: "Hoy, 8:14a" } },
-  { who: "Bayside Care Partners", what: { en: "viewed HHA or CNA license", es: "vio Licencia de HHA o CNA" }, when: { en: "Mon, 3:02p", es: "Lun, 3:02p" } },
+  { who: "Mangrove Lane Home Care", what: { en: "viewed CPR certificate", es: "vio tu certificado de CPR" }, when: { en: "Today, 8:14a", es: "Hoy, 8:14a" } },
+  { who: "Bluepalm Care Partners", what: { en: "viewed HHA or CNA license", es: "vio tu licencia de HHA o CNA" }, when: { en: "Mon, 3:02p", es: "Lun, 3:02p" } },
 ];
 
 /**
@@ -99,7 +99,7 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
       <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
         <div>
           <p className="flex items-center gap-2 font-semibold">
-            <Lock className="size-4 text-brand" /> {t({ en: "My credential vault", es: "Mi bóveda de documentos" })}
+            <Lock className="size-4 text-brand" /> {t({ en: "My credential vault", es: "Mis documentos" })}
           </p>
           <p className="mt-1 text-sm text-muted">
             {t({ en: `${ready} of ${docs.length} ready · only you choose who sees them`, es: `${ready} de ${docs.length} listos · solo tú decides quién los ve` })}
@@ -126,7 +126,7 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
                     toast(t({ en: `Shared with ${r.agency} for 30 days`, es: `Compartido con ${r.agency} por 30 días` }));
                   }}
                 >
-                  {t({ en: "Share for 30 days", es: "Compartir 30 días" })}
+                  {t({ en: "Share for 30 days", es: "Compartir por 30 días" })}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => setRequests((q) => q.filter((x) => x.id !== r.id))}>
                   {t({ en: "Decline", es: "Rechazar" })}
@@ -169,7 +169,7 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
         ))}
       </ul>
       {compact && docs.length > 5 && (
-        <p className="border-t border-line px-6 py-3 text-sm text-muted">{t({ en: `+ ${docs.length - 5} more in your vault`, es: `+ ${docs.length - 5} más en tu bóveda` })}</p>
+        <p className="border-t border-line px-6 py-3 text-sm text-muted">{t({ en: `+ ${docs.length - 5} more in your vault`, es: `+ ${docs.length - 5} documentos más guardados` })}</p>
       )}
 
       {!compact && (
@@ -194,7 +194,7 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
                         </span>
                         <span className="block text-xs text-muted">
                           {a.docs.length
-                            ? t({ en: `${a.docs.length} documents · access ends in ${a.daysLeft} days`, es: `${a.docs.length} documentos · acceso termina en ${a.daysLeft} días` })
+                            ? t({ en: `${a.docs.length} documents · access ends in ${a.daysLeft} days`, es: `${a.docs.length} documentos · el acceso vence en ${a.daysLeft} días` })
                             : t({ en: "Not shared", es: "No compartido" })}
                         </span>
                       </span>
@@ -298,7 +298,7 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
             <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
               <span className="flex items-center gap-2">
                 <Bell className="size-4 text-muted" />
-                {t({ en: "Text me 30 days before anything expires", es: "Avísame por texto 30 días antes de que algo venza" })}
+                {t({ en: "Text me 30 days before anything expires", es: "Avísame por mensaje de texto 30 días antes de que algo venza" })}
               </span>
               <input type="checkbox" role="switch" checked={reminders} onChange={(e) => setReminders(e.target.checked)} className="size-5 accent-[rgb(var(--brand))]" />
             </label>

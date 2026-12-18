@@ -17,7 +17,7 @@ const COLS: Record<"agency" | "caregiver", { title: Copy; links: [Copy, string][
   ],
   caregiver: [
     { title: { en: "Get started", es: "Empieza" }, links: [[{ en: "Create free profile", es: "Crear perfil gratis" }, "/caregivers/signup"], [{ en: "Log in", es: "Entrar" }, "/caregivers/sign-in"]] },
-    { title: { en: "Learn", es: "Aprende" }, links: [[{ en: "Document vault", es: "Bóveda" }, "/caregivers#vault"], [{ en: "App preview", es: "Ver la app" }, "/c"], [{ en: "FAQ", es: "Preguntas" }, "/caregivers#faq"]] },
+    { title: { en: "Learn", es: "Más información" }, links: [[{ en: "Document vault", es: "Mis documentos" }, "/caregivers#vault"], [{ en: "App preview", es: "Ver la app" }, "/c"], [{ en: "FAQ", es: "Preguntas" }, "/caregivers#faq"]] },
     { title: { en: "Company", es: "Empresa" }, links: [[{ en: "Legal", es: "Legal" }, "/caregivers/legal"]] },
   ],
 };
@@ -59,7 +59,7 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()} Cercana</span>
           <span>
             {audience === "caregiver"
-              ? t({ en: "Cercana is software, not your employer. You contract with the agency.", es: "Cercana es software, no tu empleador. Trabajas con la agencia." })
+              ? t({ en: "Cercana is software, not your employer. You contract with the agency.", es: "Cercana es software, no tu empleador. Tu contrato es con la agencia." })
               : "Cercana is software, not a nurse registry or employer. No patient data is stored."}
           </span>
         </div>

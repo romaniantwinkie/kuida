@@ -98,7 +98,7 @@ export function HeroDemo() {
           <Avatar name="Lazaro P" className="size-7 text-xs" />
           <p className="text-xs font-semibold">SMS · Lázaro</p>
         </div>
-        <p className="mt-2 rounded-xl rounded-tl-sm bg-surface-2 px-3 py-2 text-xs">Turno HHA en Northside, mar 8a–2p. Responde 1 para aceptar.</p>
+        <p className="mt-2 rounded-xl rounded-tl-sm bg-surface-2 px-3 py-2 text-xs">Turno HHA en Northside, mar 8a–2p. Responde 1 si te interesa o 2 si no.</p>
         <p className="ml-auto mt-2 w-fit rounded-xl rounded-tr-sm bg-brand px-3 py-2 text-xs font-semibold text-brand-ink">1</p>
       </div>
     </div>

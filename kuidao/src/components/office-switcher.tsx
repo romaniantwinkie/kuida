@@ -33,9 +33,9 @@ export function OfficeSwitcher({ className }: { className?: string }) {
         aria-expanded={open}
         className="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-3 text-left hover:bg-surface-2"
       >
-        <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-xs font-semibold text-accent">SH</span>
+        <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-xs font-semibold text-accent">ML</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">Sunrise Home Health</span>
+          <span className="block truncate text-sm font-semibold">Mangrove Lane Home Care</span>
           <span className="block truncate text-xs text-muted">
             {r.city}, {r.state} office · Pro
           </span>

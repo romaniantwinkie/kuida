@@ -303,7 +303,7 @@ export function CaregiverSignupForm({ live, consent }: { live: boolean; consent:
                     </div>
                   </fieldset>
                   <p className="text-sm text-muted">
-                    {t({ en: "You'll add your documents in the app, then choose which agencies can see them.", es: "Agregarás tus documentos en la app y eliges qué agencias los ven." })}
+                    {t({ en: "You'll add your documents in the app, then choose which agencies can see them.", es: "Después agregas tus documentos en la app y eliges qué agencias los ven." })}
                   </p>
                 </>
               )}
