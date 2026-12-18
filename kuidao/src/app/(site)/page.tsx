@@ -118,7 +118,7 @@ export default async function Home() {
     "Offers in English and Spanish",
     "No passwords: one-time email codes",
     "Caregivers join free, always",
-    "Licensed agencies in all 50 states",
+    "Open to licensed agencies in every state",
   ];
   return (
     <main>
@@ -137,8 +137,8 @@ export default async function Home() {
               </span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-              Cercana ranks your caregivers, and verified caregivers nearby who aren&apos;t on your roster yet, then texts the shift in English or Spanish. You see who&apos;s
-              interested and choose who to talk to.
+              Cercana ranks your own caregivers and verified caregivers nearby, then texts the shift in English or Spanish. You see who&apos;s interested and pick who to
+              call.
             </p>
             <LiveStatus
               className="mt-5"
