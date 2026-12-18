@@ -15,7 +15,7 @@ export default async function SettingsPage() {
       <PageHead
         eyebrow="Settings"
         title="Required documents"
-        sub="The documents your office asks caregivers for. Caregivers see this checklist when they share their vault with you, so nobody sends papers one by one."
+        sub="The documents your office asks caregivers for. Caregivers see this checklist when they share their vault with you, so nobody sends papers one by one. Cercana never holds Social Security numbers, bank details, immigration papers or W-9s: collect those in your payroll or HR system."
       />
       <DocumentRequirements initial={req.list} customized={req.customized} canEdit={!s?.agency || s.agency.role === "owner"} live={live} />
     </>

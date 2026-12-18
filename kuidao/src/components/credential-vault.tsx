@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BadgeCheck, Bell, Building2, ChevronDown, Eye, FileSignature, FileText, Lock, ShieldCheck, Upload } from "lucide-react";
+import { BadgeCheck, Bell, Building2, ChevronDown, Eye, FileText, Lock, ShieldCheck, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -14,19 +14,16 @@ type Doc = { id: string; name: { en: string; es: string }; status: Status; note:
 type Agency = { id: string; name: string; verified: boolean; connected: boolean; asks: string[]; docs: string[]; daysLeft: number | null };
 type Request = { id: string; agency: string; doc: string };
 
-// The 12 documents most agencies ask for (see src/lib/documents.ts). Agencies can edit their own checklist.
+// The documents most agencies ask for (see src/lib/documents.ts). Agencies can edit their own checklist.
 const N = (en: string, es: string) => ({ en, es });
 const DOC_STATE: Record<string, [Status, { en: string; es: string }]> = {
   license: ["verified", N("Valid until Aug 2027", "Válida hasta ago 2027")],
-  work_authorization: ["verified", N("Private · shared only after you connect", "Privado · se comparte solo después de conectar")],
-  ssn_card: ["verified", N("Private · shared only after you connect", "Privado · se comparte solo después de conectar")],
   drivers_license: ["verified", N("Valid until Jan 2029", "Válida hasta ene 2029")],
   cpr: ["expiring", N("Expires in 21 days", "Vence en 21 días")],
   physical_exam: ["verified", N("Valid until Jun 2026", "Válido hasta jun 2026")],
   vehicle_insurance: ["verified", N("Renews Mar 2026", "Se renueva mar 2026")],
   vehicle_registration: ["verified", N("Valid until Oct 2026", "Válido hasta oct 2026")],
   liability_insurance: ["missing", N("Not uploaded yet", "Aún no lo subes")],
-  bank_info: ["verified", N("Private · shared only after you connect", "Privado · se comparte solo después de conectar")],
   inservice_12h: ["verified", N("12 of 12 hours · 2026", "12 de 12 horas · 2026")],
   adrd: ["verified", N("Completed", "Completado")],
 };
@@ -37,18 +34,13 @@ const DOCS: Doc[] = DEFAULT_DOCUMENTS.map((d): Doc => {
 
 const START_AGENCIES: Agency[] = [
   // asks = that agency's own checklist (it edits it in Settings).
-  { id: "a1", name: "Mangrove Lane Home Care", verified: true, connected: true, asks: DEFAULT_DOCUMENTS.map((d) => d.key), docs: ["license", "drivers_license", "cpr", "physical_exam", "inservice_12h", "adrd", "work_authorization", "ssn_card"], daysLeft: 24 },
-  { id: "a2", name: "Bluepalm Care Partners", verified: true, connected: false, asks: ["license", "cpr", "physical_exam", "liability_insurance", "adrd", "ssn_card"], docs: ["license", "cpr"], daysLeft: 9 },
+  { id: "a1", name: "Mangrove Lane Home Care", verified: true, connected: true, asks: DEFAULT_DOCUMENTS.map((d) => d.key), docs: ["license", "drivers_license", "cpr", "physical_exam", "inservice_12h", "adrd"], daysLeft: 24 },
+  { id: "a2", name: "Bluepalm Care Partners", verified: true, connected: false, asks: ["license", "cpr", "physical_exam", "liability_insurance", "adrd"], docs: ["license", "cpr"], daysLeft: 9 },
   { id: "a3", name: "Seagrape Home Health", verified: false, connected: false, asks: ["license", "cpr", "drivers_license"], docs: [], daysLeft: null },
 ];
 
 const START_REQUESTS: Request[] = [{ id: "r1", agency: "Seagrape Home Health", doc: "physical_exam" }];
 
-const FORMS = [
-  // Caregivers are independent contractors: W-9 (not I-9 / W-4), plus the agency's contractor agreement.
-  { id: "w9", name: { en: "W-9 · taxpayer ID for 1099", es: "W-9 · número fiscal para el 1099" }, from: "Mangrove Lane Home Care" },
-  { id: "ica", name: { en: "Independent contractor agreement", es: "Acuerdo de contratista independiente" }, from: "Mangrove Lane Home Care" },
-];
 
 const LOG = [
   { who: "Mangrove Lane Home Care", what: { en: "viewed CPR certificate", es: "vio tu certificado de CPR" }, when: { en: "Today, 8:14a", es: "Hoy, 8:14a" } },
@@ -65,7 +57,6 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
   const [docs, setDocs] = useState(DOCS);
   const [agencies, setAgencies] = useState(START_AGENCIES);
   const [requests, setRequests] = useState(START_REQUESTS);
-  const [signed, setSigned] = useState<string[]>([]);
   const [reminders, setReminders] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
@@ -267,30 +258,6 @@ export function CredentialVault({ compact = false, className }: { compact?: bool
                   </li>
                 );
               })}
-            </ul>
-          </div>
-
-          <div className="border-t border-line px-6 py-4">
-            <p className="eyebrow">{t({ en: "Forms to sign", es: "Formularios por firmar" })}</p>
-            <ul className="mt-2 space-y-2">
-              {FORMS.map((f) => (
-                <li key={f.id} className="flex items-center gap-3 rounded-2xl border border-line px-4 py-2">
-                  <FileSignature className="size-4 shrink-0 text-muted" />
-                  <span className="min-w-0 flex-1 text-sm">
-                    <span className="block font-medium">{t(f.name)}</span>
-                    <span className="block text-xs text-muted">{f.from}</span>
-                  </span>
-                  {signed.includes(f.id) ? (
-                    <Badge tone="ok" dot>
-                      {t({ en: "Signed", es: "Firmado" })}
-                    </Badge>
-                  ) : (
-                    <Button size="sm" variant="secondary" onClick={() => setSigned((s) => [...s, f.id])}>
-                      {t({ en: "Review and sign", es: "Revisar y firmar" })}
-                    </Button>
-                  )}
-                </li>
-              ))}
             </ul>
           </div>
 

@@ -241,7 +241,7 @@ export function DocumentRequirements({ initial, customized, canEdit, live }: { i
       <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} label="Use the standard list">
         <div className="p-6">
           <h2 className="text-lg font-semibold">Go back to Cercana&apos;s standard list?</h2>
-          <p className="mt-2 text-sm text-muted">Your custom documents and changes are removed. The standard list has the 12 documents most agencies ask for.</p>
+          <p className="mt-2 text-sm text-muted">Your custom documents and changes are removed. The standard list has the {DEFAULT_REQUIREMENTS.length} documents most agencies ask for.</p>
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setConfirmReset(false)} data-autofocus>
               Keep my list
