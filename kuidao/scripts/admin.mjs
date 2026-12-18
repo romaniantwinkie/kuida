@@ -7,12 +7,15 @@
 //   docker compose exec app node scripts/admin.mjs history owner@agency.com
 //   docker compose exec app node scripts/admin.mjs make-admin you@example.com
 //   docker compose exec app node scripts/admin.mjs code someone@example.com   (prints a 10-minute sign-in code, for demo accounts)
+//   docker compose exec app node scripts/admin.mjs purge-files   (removes stored files the database queued for removal)
 //   node scripts/admin.mjs vapid   (prints a new key pair for app alerts; put it in the env file once and keep it)
 // A check records what the state's licensing site shows (outcomes: verified, not_found, mismatch,
 // expired, revoked) and sets the office's status from it. Look the license up first on
 // https://quality.healthfinder.fl.gov for Florida offices.
 import postgres from "postgres";
 import { createHash, generateKeyPairSync, randomInt } from "node:crypto";
+import { rm } from "node:fs/promises";
+import path from "node:path";
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
@@ -56,6 +59,18 @@ try {
       select to_char(checked_at, 'YYYY-MM-DD HH24:MI') as at, outcome, license_type, license_number, to_char(expires_on, 'YYYY-MM-DD') as expires,
              source, coalesce(checked_by_label, '') as by, coalesce(note, '') as note
       from license_checks where agency_id = ${a.id} order by checked_at desc`);
+  } else if (cmd === "purge-files") {
+    // Files whose rows a migration deleted (for example documents Cercana no longer stores). Without the
+    // row the file can't be decrypted; this removes the ciphertext from disk as well.
+    const root = process.env.VAULT_DIR ?? path.join(process.cwd(), "data", "files");
+    const rows = await sql`select storage_key from storage_purge`;
+    for (const r of rows) {
+      const k = r.storage_key;
+      if (!/^[0-9a-f]{32}$/.test(k)) continue;
+      await rm(path.join(root, k.slice(0, 2), k), { force: true });
+      await sql`delete from storage_purge where storage_key = ${k}`;
+    }
+    console.log(`Removed ${rows.length} file${rows.length === 1 ? "" : "s"} from ${root}`);
   } else if (cmd === "vapid") {
     // Changing these later turns off alerts on every phone until each opens the app again, so make them once.
     const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
@@ -77,7 +92,7 @@ try {
     console.log(`${email} can sign in as an admin`);
   } else {
     console.log("Usage: node scripts/admin.mjs list | check <owner email> <outcome> [--expires YYYY-MM-DD] [--type T] [--number N] [--name N] [--note N]\n" +
-      "       | approve <owner email> --expires YYYY-MM-DD | suspend <owner email> [--note N] | history <owner email> | make-admin <email> | code <email> | vapid");
+      "       | approve <owner email> --expires YYYY-MM-DD | suspend <owner email> [--note N] | history <owner email> | make-admin <email> | code <email> | purge-files | vapid");
   }
 } catch (e) {
   console.error(e.message);

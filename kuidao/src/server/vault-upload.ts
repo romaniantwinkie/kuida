@@ -1,4 +1,5 @@
 import "server-only";
+import { NEVER_STORED_ERROR, isNeverStored } from "./never-stored";
 import { docByKey } from "@/lib/documents";
 import type { Result } from "./actions/auth";
 import { sql } from "./db";
@@ -20,6 +21,7 @@ export async function saveUpload(userId: string, form: FormData): Promise<Result
   const expires = String(form.get("expiresOn") ?? "");
   const customLabel = String(form.get("label") ?? "").trim().slice(0, 90);
   if (!KEY.test(key)) return { ok: false, error: T(es, "Pick which document this is.", "Elige qué documento es.") };
+  if (isNeverStored(key)) return { ok: false, error: T(es, NEVER_STORED_ERROR.en, NEVER_STORED_ERROR.es) };
   const def = docByKey(key);
   if (!def && customLabel.length < 2) return { ok: false, error: T(es, "Give the document a name.", "Ponle un nombre al documento.") };
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: T(es, "Choose a file to upload.", "Elige un archivo para subir.") };
