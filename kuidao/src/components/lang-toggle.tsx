@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { SegmentIndicator } from "@/components/ui/segment-indicator";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
@@ -9,6 +9,10 @@ import { cn } from "@/lib/cn";
 export function LangToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
   const [lang, setLang] = useLang();
   const ref = useRef<HTMLDivElement>(null);
+  // Keep <html lang> in step with the saved choice, so screen readers pronounce Spanish as Spanish on first load too.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   return (
     <div ref={ref} role="group" aria-label="Language · Idioma" className={cn("relative inline-flex shrink-0 rounded-full border border-line bg-surface-2 p-0.5", className)}>
       <SegmentIndicator container={ref} deps={[lang]} />

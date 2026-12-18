@@ -132,7 +132,7 @@ th {
   to { transform: translate(1260px, var(--y)); }
 }
 .cercana-marquee { animation: cercana-marquee 48s linear infinite; }
-.cercana-marquee:hover { animation-play-state: paused; }
+.cercana-marquee:hover, .cercana-marquee[data-paused] { animation-play-state: paused; }
 @keyframes cercana-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -144,5 +144,6 @@ th {
 @media (prefers-reduced-motion: reduce) {
   .cercana-walk { animation: none !important; transform: translate(var(--rx), var(--y)); }
   .cercana-marquee { animation: none !important; }
+  .cercana-marquee-toggle { display: none; }
   .cercana-flip { transition: none !important; }
 }

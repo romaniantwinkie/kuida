@@ -40,7 +40,7 @@ function FillChance({ shift }: { shift: Parameters<typeof fillChance>[0] }) {
   const tone = f.level === "High" ? "text-ok" : f.level === "Medium" ? "text-warn" : "text-danger";
   return (
     <span className="text-muted">
-      Fill chance: <b className={tone}>{f.level}</b> ({f.pct}%) · {f.total} eligible, {f.clean} strong matches
+      Fill chance: <b className={tone}>{f.level}</b> ({f.pct}%) · {f.total} eligible, {f.clean} strong {f.clean === 1 ? "match" : "matches"}
     </span>
   );
 }
