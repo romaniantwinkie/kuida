@@ -19,6 +19,7 @@ import { toProfilePhoto } from "@/lib/photo";
 import { cn } from "@/lib/cn";
 import { InstallApp } from "@/components/pwa/install-app";
 import { signOut } from "@/server/actions/auth";
+import { AppAlerts, forgetThisPhone } from "@/components/pwa/app-alerts";
 import { saveProfile, setVisible, type ProfileInput } from "@/server/actions/caregiver";
 import { TextOffersSwitch } from "./text-offers-switch";
 import type { CaregiverProfile } from "@/server/queries";
@@ -67,7 +68,12 @@ export function LiveCaregiverHome({
           <div className="flex items-center">
             <LangToggle compact />
             <ThemeToggle tooltipSide="left" />
-            <form action={signOut}>
+            <form
+              action={async () => {
+                await forgetThisPhone();
+                await signOut();
+              }}
+            >
               <IconButton label={t({ en: "Log out", es: "Salir" })} type="submit" tooltipSide="left">
                 <LogOut className="size-5" />
               </IconButton>
@@ -82,7 +88,7 @@ export function LiveCaregiverHome({
 
           <InstallApp />
 
-          {/* Offers that came by text */}
+          {/* Offers: take or pass right here */}
           {offers}
 
           {/* Agencies asking to connect */}
@@ -122,6 +128,9 @@ export function LiveCaregiverHome({
 
           {/* Shift offers by text */}
           <TextOffersSwitch state={texting} consent={consent} onEditProfile={() => setEditing(true)} />
+
+          {/* Offer alerts on this phone */}
+          <AppAlerts />
 
           {/* What agencies see */}
           <section className="rounded-3xl border border-line bg-surface p-5">

@@ -4,8 +4,9 @@ import { getSession } from "@/server/auth";
 
 export const metadata = { title: "Record" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ kind?: string; before?: string }> }) {
   const s = await getSession();
-  if (s?.agency) return <LiveRecord agencyId={s.agency.id} timeZone={s.agency.timezone} />;
+  const q = await searchParams;
+  if (s?.agency) return <LiveRecord agencyId={s.agency.id} timeZone={s.agency.timezone} kind={q.kind} before={q.before} />;
   return <CompliancePage />;
 }

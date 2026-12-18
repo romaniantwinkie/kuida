@@ -34,8 +34,8 @@ const FEATURES: { icon: typeof Gauge; title: Copy; body: Copy; wide?: boolean; d
     icon: MessageSquareText,
     title: { en: "Offers by text", es: "Ofertas por texto" },
     body: {
-      en: "Pick who gets the shift offer. Each caregiver gets it in their language. The first to reply 1 takes it, and the rest are told it's closed.",
-      es: "Elija a quién le llega la oferta. Cada cuidador la recibe en su idioma. El primero que responde 1 se queda con el turno y a los demás se les avisa que se cerró.",
+      en: "Pick who gets the shift offer. Each caregiver gets it in their language, by text or app alert. The first to reply 1 or tap Take the shift gets it, and the rest are told it's closed.",
+      es: "Elija a quién le llega la oferta. Cada cuidador la recibe en su idioma, por texto o alerta de la app. El primero que responde 1 o toca Tomar el turno se queda con él, y a los demás se les avisa que se cerró.",
     },
   },
   {
@@ -104,8 +104,8 @@ const STEPS = [
     icon: MessageSquareText,
     title: { en: "Text the offer", es: "Envíe la oferta por texto" },
     body: {
-      en: "The first to reply 1 takes it. You get an email, send them the visit details and schedule it in your own system.",
-      es: "El primero que responde 1 lo toma. Usted recibe un correo, le envía los detalles de la visita y la agenda en su propio sistema.",
+      en: "The first to reply 1 or tap Take the shift gets it. You get an email, send them the visit details and schedule it in your own system.",
+      es: "El primero que responde 1 o toca Tomar el turno se lo queda. Usted recibe un correo, le envía los detalles de la visita y la agenda en su propio sistema.",
     },
   },
 ];
@@ -156,10 +156,10 @@ const FAQ: [Copy, Copy][] = [
     },
   ],
   [
-    { en: "Do caregivers need an app?", es: "¿Los cuidadores necesitan una app?" },
+    { en: "Do caregivers need to download an app?", es: "¿Los cuidadores tienen que descargar una app?" },
     {
-      en: "No. Offers come by text and they reply 1 or 2. Texts only go to caregivers who turned them on. The app is where they keep documents and choose who sees them.",
-      es: "No. Las ofertas llegan por texto y responden 1 o 2. Solo reciben textos los cuidadores que los activaron. En la app guardan sus documentos y eligen quién los ve.",
+      en: "No download needed. Offers come by text (reply 1 or 2) or as an alert from the Cercana app, which they add to their home screen from the browser. Caregivers choose how they hear from you, keep their documents in the app and choose who sees them.",
+      es: "No hace falta descargar nada. Las ofertas llegan por texto (responden 1 o 2) o como alerta de la app de Cercana, que agregan a la pantalla de inicio desde el navegador. Los cuidadores eligen cómo reciben sus ofertas, guardan sus documentos en la app y eligen quién los ve.",
     },
   ],
   [
@@ -214,8 +214,8 @@ export function AgencyHome({ spots, nearMiami, live, city, tz }: { spots: number
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
               {t({
-                en: "Cercana shows who on your roster, and who nearby, can take the shift, ranked with the reasons. Text them the offer in English or Spanish. The first to reply 1 takes it.",
-                es: "Cercana le muestra quién de su equipo, y quién cerca, puede tomar el turno, en orden y con las razones. Envíeles la oferta por texto en inglés o español. El primero que responde 1 lo toma.",
+                en: "Cercana shows who on your roster, and who nearby, can take the shift, ranked with the reasons. Send the offer in English or Spanish, by text or app alert. The first to say yes takes it.",
+                es: "Cercana le muestra quién de su equipo, y quién cerca, puede tomar el turno, en orden y con las razones. Envíeles la oferta en inglés o español, por texto o alerta de la app. El primero que dice que sí se lo queda.",
               })}
             </p>
             <LiveStatus className="mt-5" city={city} tz={tz} detail={status} />

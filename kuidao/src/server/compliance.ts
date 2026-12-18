@@ -18,7 +18,7 @@ type Row = { id: string; at: Date; action: string; detail: Record<string, unknow
 const REASON: Record<string, string> = {
   "not-screened": "not screened",
   "not-connected": "not connected",
-  "no-texts": "texts off",
+  "no-texts": "no texts or app alerts",
   "already-offered": "already offered",
   "send-failed": "text failed",
 };
@@ -37,9 +37,9 @@ function describe(r: Row): Omit<ComplianceEvent, "id" | "at" | "who"> | null {
       const sent = Number(d.sent ?? 0), held = Number(d.skipped ?? 0);
       const reasons = Object.entries((d.reasons as Record<string, number>) ?? {}).map(([k, n]) => `${n} ${REASON[k] ?? k}`).join(", ");
       if (!sent && held) return { kind: "block", subject: shift, detail: `No offers sent; held back ${held}${reasons ? ` (${reasons})` : ""}` };
-      return { kind: "offer", subject: shift, detail: `Offer texted to ${sent} caregiver${sent === 1 ? "" : "s"}${held ? `; held back ${held}${reasons ? ` (${reasons})` : ""}` : ""}` };
+      return { kind: "offer", subject: shift, detail: `Offer sent to ${sent} caregiver${sent === 1 ? "" : "s"}${held ? `; held back ${held}${reasons ? ` (${reasons})` : ""}` : ""}` };
     }
-    case "shift.filled": return { kind: "offer", subject: shift, detail: d.via === "text" ? `Filled by text reply from ${who || "a caregiver"}` : "Marked filled" };
+    case "shift.filled": return { kind: "offer", subject: shift, detail: d.via === "text" ? `Filled by text reply from ${who || "a caregiver"}` : d.via === "app" ? `Taken in the app by ${who || "a caregiver"}` : "Marked filled" };
     case "documents.shared": return { kind: "share", subject: who, detail: `Shared ${d.count} document${d.count === 1 ? "" : "s"} with the agency for ${d.days} days` };
     case "documents.unshared": return { kind: "share", subject: who, detail: "Stopped sharing documents with the agency" };
     case "documents.requested": return { kind: "share", subject: who, detail: "Agency asked for documents" };
@@ -71,7 +71,7 @@ export async function complianceLog(agencyId: string, opts: { kind?: ComplianceK
   for (const r of rows) {
     const e = describe(r);
     if (!e || (opts.kind && e.kind !== opts.kind)) continue;
-    const byText = r.action === "shift.filled" && r.detail?.via === "text";
+    const byText = r.action === "shift.filled" && (r.detail?.via === "text" || r.detail?.via === "app");
     const who = byText || r.actorKind === "caregiver" ? (r.subject ?? "Caregiver") : r.actorKind === "admin" || !r.actor ? "Cercana" : r.actor;
     out.push({ id: r.id, at: r.at, who, ...e });
     if (out.length >= limit) break;

@@ -329,7 +329,7 @@ export function MatchBoard({
                 )}
               </span>
             }
-            subtitle="Sample run with demo caregivers. In your office, you pick who gets the text and the first to reply 1 takes the shift."
+            subtitle="Sample run with demo caregivers. In your office, you pick who gets the offer and the first to say yes takes the shift."
             action={
               events.length > 0 && (
                 <span className="rounded-full bg-surface-2 px-3 py-1 font-mono text-xs tabular-nums">{simClock(lastStep)}</span>
