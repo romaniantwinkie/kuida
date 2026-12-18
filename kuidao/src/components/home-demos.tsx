@@ -10,6 +10,7 @@ import { ScoreRing } from "@/components/ui/score-ring";
 import { answer, SUGGESTIONS } from "@/lib/copilot";
 import { clientById, SHIFTS } from "@/lib/data";
 import { rankForShift } from "@/lib/match";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 
 const shift = SHIFTS[0];
@@ -18,17 +19,18 @@ const ranked = rankForShift(shift).eligible;
 
 /** Homepage: the Find caregivers map with a ranked list beside it. */
 export function FindCaregiversDemo() {
+  const t = useT();
   const [selected, setSelected] = useState<string | null>(ranked[0]?.caregiver.id ?? null);
   const pins = ranked.map((m) => ({ id: m.caregiver.id, x: m.caregiver.x, y: m.caregiver.y, label: `${m.caregiver.firstName} · ${m.miles} mi` }));
   return (
     <div className="grid overflow-hidden rounded-3xl border border-line bg-surface shadow-lift lg:grid-cols-5">
       <div className="h-80 lg:col-span-3 lg:h-auto lg:min-h-[420px]">
-        <MapView client={client} pins={pins} selectedId={selected} title="Find caregivers near the case" />
+        <MapView client={client} pins={pins} selectedId={selected} title={t({ en: "Caregivers near the visit", es: "Cuidadores cerca de la visita" })} />
       </div>
       <div className="lg:col-span-2 lg:border-l lg:border-line">
         <div className="border-b border-line px-5 py-4">
-          <p className="eyebrow">HHA · Tue 8a–2p · Spanish</p>
-          <p className="mt-1 font-semibold">{ranked.length} caregivers free near the case</p>
+          <p className="eyebrow">{t({ en: "HHA · Tue 8 AM–2 PM · Spanish", es: "HHA · mar 8 a. m.–2 p. m. · español" })}</p>
+          <p className="mt-1 font-semibold">{t({ en: `${ranked.length} caregivers free near the visit`, es: `${ranked.length} cuidadores libres cerca de la visita` })}</p>
         </div>
         <ul className="divide-y divide-line">
           {ranked.slice(0, 5).map((m) => (
@@ -52,7 +54,7 @@ export function FindCaregiversDemo() {
           ))}
         </ul>
         <Link href="/app/search" className="flex min-h-12 items-center justify-center gap-2 border-t border-line text-sm font-semibold text-brand hover:bg-surface-2">
-          Open Find caregivers <ArrowRight className="size-4" />
+          {t({ en: "Try it in the demo office", es: "Pruébelo en la oficina de prueba" })} <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
     </div>

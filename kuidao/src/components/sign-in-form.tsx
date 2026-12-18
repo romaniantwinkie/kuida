@@ -10,11 +10,20 @@ import { useLang } from "@/lib/i18n";
 import { requestCode } from "@/server/actions/auth";
 
 const ES = {
-  title: "Entrar",
-  sub: "Te enviamos un código a tu correo. Sin contraseña.",
-  id: "Correo electrónico",
-  send: "Enviarme un código",
-  newHere: { text: "¿Nuevo aquí?", href: "/caregivers/signup", label: "Crea tu perfil gratis" },
+  agency: {
+    title: "Entrar a su oficina",
+    sub: "Para coordinadores y personal de oficina. Le enviamos un código por correo; no hay contraseña.",
+    id: "Correo del trabajo",
+    send: "Enviarme un código",
+    newHere: { text: "¿Agencia nueva?", href: "/signup/agency", label: "Cree su oficina, gratis por 6 meses" },
+  },
+  caregiver: {
+    title: "Entrar",
+    sub: "Te enviamos un código a tu correo. Sin contraseña.",
+    id: "Correo electrónico",
+    send: "Enviarme un código",
+    newHere: { text: "¿Nuevo aquí?", href: "/caregivers/signup", label: "Crea tu perfil gratis" },
+  },
 };
 
 const COPY = {
@@ -36,8 +45,8 @@ const COPY = {
 
 export function SignInForm({ audience, live }: { audience: Audience; live: boolean }) {
   const [lang] = useLang();
-  const es = audience === "caregiver" && lang === "es";
-  const c = es ? ES : COPY[audience];
+  const es = lang === "es";
+  const c = es ? ES[audience] : COPY[audience];
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);

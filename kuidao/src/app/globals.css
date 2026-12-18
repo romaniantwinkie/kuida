@@ -131,19 +131,11 @@ th {
   from { transform: translate(-60px, var(--y)); }
   to { transform: translate(1260px, var(--y)); }
 }
-.cercana-marquee { animation: cercana-marquee 48s linear infinite; }
-.cercana-marquee:hover, .cercana-marquee[data-paused] { animation-play-state: paused; }
-@keyframes cercana-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 .cercana-flip { transform-style: preserve-3d; transition: transform 450ms cubic-bezier(.2,.7,.2,1); }
 .cercana-flip[data-flipped="true"] { transform: rotateY(180deg); }
 .cercana-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .cercana-face-back { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) {
   .cercana-walk { animation: none !important; transform: translate(var(--rx), var(--y)); }
-  .cercana-marquee { animation: none !important; }
-  .cercana-marquee-toggle { display: none; }
   .cercana-flip { transition: none !important; }
 }

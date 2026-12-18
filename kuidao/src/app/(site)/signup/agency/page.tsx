@@ -9,5 +9,5 @@ export default async function AgencySignup({ searchParams }: { searchParams: Pro
   const s = await getSession();
   if (s) redirect(s.user.kind === "caregiver" ? "/c" : "/app");
   const { plan } = await searchParams;
-  return <AgencySignupForm initialPlan={plan === "search" || plan === "network" ? plan : "pro"} live={LIVE} />;
+  return <AgencySignupForm initialPlan={plan === "network" ? "network" : "search"} live={LIVE} />;
 }

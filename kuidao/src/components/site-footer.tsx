@@ -8,12 +8,18 @@ import { audienceFromPath, type Copy } from "@/lib/audience";
 import { useT } from "@/lib/i18n";
 import { LEGAL_LINE } from "@/lib/product";
 
-const s = (x: string): Copy => ({ en: x, es: x });
 const COLS: Record<"agency" | "caregiver", { title: Copy; links: [Copy, string][] }[]> = {
   agency: [
-    { title: s("Product"), links: [[s("Live demo"), "/app"], [s("Find caregivers"), "/app/search"], [s("Copilot"), "/app/copilot"], [s("Pricing"), "/pricing"]] },
-    { title: s("Get started"), links: [[s("Create your office"), "/signup/agency"], [s("Log in"), "/sign-in"]] },
-    { title: s("Company"), links: [[s("Legal"), "/legal"]] },
+    {
+      title: { en: "Product", es: "Producto" },
+      links: [
+        [{ en: "Demo office", es: "Oficina de prueba" }, "/app"],
+        [{ en: "Find caregivers", es: "Buscar cuidadores" }, "/app/search"],
+        [{ en: "Pricing", es: "Precios" }, "/pricing"],
+      ],
+    },
+    { title: { en: "Get started", es: "Empiece" }, links: [[{ en: "Create your office", es: "Cree su oficina" }, "/signup/agency"], [{ en: "Log in", es: "Entrar" }, "/sign-in"]] },
+    { title: { en: "Company", es: "Empresa" }, links: [[{ en: "Legal", es: "Legal" }, "/legal"]] },
   ],
   caregiver: [
     { title: { en: "Get started", es: "Empieza" }, links: [[{ en: "Create free profile", es: "Crear perfil gratis" }, "/caregivers/signup"], [{ en: "Log in", es: "Entrar" }, "/caregivers/sign-in"]] },
@@ -25,7 +31,7 @@ const COLS: Record<"agency" | "caregiver", { title: Copy; links: [Copy, string][
 export function SiteFooter() {
   const audience = audienceFromPath(usePathname());
   const t = useT();
-  const L = (c: Copy) => (audience === "caregiver" ? t(c) : c.en);
+  const L = (c: Copy) => t(c);
   return (
     <footer className="bg-surface">
       <div className="h-36 overflow-hidden border-t border-line sm:h-48">
@@ -35,7 +41,7 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <Logo href={audience === "caregiver" ? "/caregivers" : "/"} />
           <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">
-            {audience === "caregiver" ? t({ en: "Free for caregivers, always.", es: "Gratis para cuidadores, siempre." }) : LEGAL_LINE}
+            {audience === "caregiver" ? t({ en: "Free for caregivers, always.", es: "Gratis para cuidadores, siempre." }) : t(LEGAL_LINE)}
           </p>
         </div>
         {COLS[audience].map((c) => (
@@ -59,7 +65,7 @@ export function SiteFooter() {
           <span>
             {audience === "caregiver"
               ? t({ en: "Cercana is software, not your employer. You contract with the agency.", es: "Cercana es software, no tu empleador. Tu contrato es con la agencia." })
-              : "Cercana is software, not a nurse registry or employer. No patient data is stored."}
+              : t({ en: "Cercana is software, not a nurse registry or employer. No patient data is stored.", es: "Cercana es software, no un registro de enfermería ni un empleador. No guardamos datos de pacientes." })}
           </span>
         </div>
       </div>

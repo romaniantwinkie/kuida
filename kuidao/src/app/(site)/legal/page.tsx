@@ -8,7 +8,7 @@ export default function LegalPage() {
       <p className="eyebrow">Legal</p>
       <h1 className="mt-3 font-display text-4xl">How Cercana works</h1>
       <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-muted">
-        <p className="rounded-2xl border border-line bg-surface p-5 text-ink">{LEGAL_LINE}</p>
+        <p className="rounded-2xl border border-line bg-surface p-5 text-ink">{LEGAL_LINE.en}</p>
         <p>
           Match scores are a decision aid for licensed staff. A coordinator at the agency remains responsible for every assignment, and
           the factors behind each score are visible to them.
