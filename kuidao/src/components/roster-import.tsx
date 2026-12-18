@@ -5,15 +5,16 @@ import { FileSpreadsheet, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SlideOver } from "@/components/ui/slide-over";
 import { useToast } from "@/components/ui/toast";
+import { useLang } from "@/lib/i18n";
 
 export type Invitee = { name: string; mobile: string; role: string; zip: string; languages: string };
 
-const FIELDS: { key: keyof Invitee; label: string; guess: RegExp }[] = [
-  { key: "name", label: "Full name", guess: /name/i },
-  { key: "mobile", label: "Mobile", guess: /phone|mobile|cell/i },
-  { key: "role", label: "Role", guess: /role|title|position/i },
-  { key: "zip", label: "ZIP code", guess: /zip|postal/i },
-  { key: "languages", label: "Languages", guess: /lang/i },
+const FIELDS: { key: keyof Invitee; label: { en: string; es: string }; guess: RegExp }[] = [
+  { key: "name", label: { en: "Full name", es: "Nombre completo" }, guess: /name|nombre/i },
+  { key: "mobile", label: { en: "Mobile", es: "Celular" }, guess: /phone|mobile|cell|tel/i },
+  { key: "role", label: { en: "Role", es: "Rol" }, guess: /role|title|position|rol|puesto/i },
+  { key: "zip", label: { en: "ZIP code", es: "Código postal" }, guess: /zip|postal/i },
+  { key: "languages", label: { en: "Languages", es: "Idiomas" }, guess: /lang|idioma/i },
 ];
 
 const SAMPLE = `Employee Name,Cell Phone,Position,Zip,Languages
@@ -33,6 +34,8 @@ function parseCsv(text: string) {
  */
 export function RosterImport({ open, onClose, onInvite }: { open: boolean; onClose: () => void; onInvite: (people: Invitee[]) => void }) {
   const toast = useToast();
+  const [lang] = useLang();
+  const t = (c: { en: string; es: string }) => c[lang];
   const input = useRef<HTMLInputElement>(null);
   const [csv, setCsv] = useState<{ headers: string[]; rows: string[][] } | null>(null);
   const [map, setMap] = useState<Record<keyof Invitee, number>>({ name: -1, mobile: -1, role: -1, zip: -1, languages: -1 });
@@ -60,20 +63,20 @@ export function RosterImport({ open, onClose, onInvite }: { open: boolean; onClo
     <SlideOver
       open={open}
       onClose={onClose}
-      title="Import roster"
+      title={t({ en: "Import roster", es: "Importar equipo" })}
       footer={
         csv ? (
           <Button
             className="w-full"
             onClick={() => {
-              if (!ready) return toast("Match the Full name and Mobile columns first.");
+              if (!ready) return toast(t({ en: "Match the Full name and Mobile columns first.", es: "Primero asigne las columnas Nombre completo y Celular." }));
               onInvite(people);
-              toast(`Invites sent to ${people.length} caregivers`);
+              toast(t({ en: `Invites sent to ${people.length} caregivers`, es: `Invitaciones enviadas a ${people.length} cuidadores` }));
               setCsv(null);
               onClose();
             }}
           >
-            Send {people.length} invites by text
+            {t({ en: `Send ${people.length} invites by text`, es: `Enviar ${people.length} invitaciones por mensaje` })}
           </Button>
         ) : undefined
       }
@@ -83,8 +86,10 @@ export function RosterImport({ open, onClose, onInvite }: { open: boolean; onClo
           <>
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line p-8 text-center hover:bg-surface-2">
               <Upload className="size-6 text-muted" />
-              <span className="text-sm font-semibold">Choose a CSV file</span>
-              <span className="text-xs text-muted">Any column order. You&apos;ll match columns on the next screen.</span>
+              <span className="text-sm font-semibold">{t({ en: "Choose a CSV file", es: "Elija un archivo CSV" })}</span>
+              <span className="text-xs text-muted">
+                {t({ en: "Any column order. You'll match columns on the next screen.", es: "Las columnas pueden estar en cualquier orden. Las asignará en la siguiente pantalla." })}
+              </span>
               <input
                 ref={input}
                 type="file"
@@ -97,24 +102,29 @@ export function RosterImport({ open, onClose, onInvite }: { open: boolean; onClo
               />
             </label>
             <Button variant="secondary" className="w-full" onClick={() => load(SAMPLE)}>
-              <FileSpreadsheet className="size-4" /> Use a sample file
+              <FileSpreadsheet className="size-4" /> {t({ en: "Use a sample file", es: "Usar un archivo de muestra" })}
             </Button>
-            <p className="text-xs text-muted">Each caregiver gets one invite text in their language. Their number is used only for that text and stays private.</p>
+            <p className="text-xs text-muted">
+              {t({
+                en: "Each caregiver gets one invite text in their language. Their number is used only for that text and stays private.",
+                es: "Cada cuidador recibe un mensaje de invitación en su idioma. Su número se usa solo para ese mensaje y se mantiene privado.",
+              })}
+            </p>
           </>
         ) : (
           <>
             <div>
-              <p className="eyebrow">Match columns</p>
+              <p className="eyebrow">{t({ en: "Match columns", es: "Asignar columnas" })}</p>
               <div className="mt-2 divide-y divide-line rounded-2xl border border-line">
                 {FIELDS.map((f) => (
                   <label key={f.key} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                    <span className="font-medium">{f.label}</span>
+                    <span className="font-medium">{t(f.label)}</span>
                     <select
                       value={map[f.key]}
                       onChange={(e) => setMap({ ...map, [f.key]: Number(e.target.value) })}
                       className="field mt-0 max-w-[60%]"
                     >
-                      <option value={-1}>Skip</option>
+                      <option value={-1}>{t({ en: "Skip", es: "Omitir" })}</option>
                       {csv.headers.map((h, i) => (
                         <option key={h} value={i}>
                           {h}
@@ -126,20 +136,20 @@ export function RosterImport({ open, onClose, onInvite }: { open: boolean; onClo
               </div>
             </div>
             <div>
-              <p className="eyebrow">Preview · {people.length} caregivers</p>
+              <p className="eyebrow">{t({ en: `Preview · ${people.length} caregivers`, es: `Vista previa · ${people.length} cuidadores` })}</p>
               <ul className="mt-2 divide-y divide-line rounded-2xl border border-line text-sm">
                 {people.slice(0, 5).map((p, i) => (
                   <li key={i} className="px-4 py-3">
                     <p className="font-medium">{p.name || "—"}</p>
                     <p className="text-xs text-muted">
-                      {[p.role, p.zip, p.languages].filter(Boolean).join(" · ") || "No details matched"}
+                      {[p.role, p.zip, p.languages].filter(Boolean).join(" · ") || t({ en: "No details matched", es: "No se encontraron datos" })}
                     </p>
                   </li>
                 ))}
               </ul>
             </div>
             <button type="button" onClick={() => setCsv(null)} className="min-h-11 text-sm font-medium text-brand hover:underline">
-              Choose a different file
+              {t({ en: "Choose a different file", es: "Elegir otro archivo" })}
             </button>
           </>
         )}

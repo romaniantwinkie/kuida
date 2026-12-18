@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useRegion } from "@/lib/appearance";
 import { DAYS, fmtHour, type Client, type Role, type Shift } from "@/lib/data";
+import { demoDay, demoLang, demoRole, demoText } from "@/lib/demo-es";
+import { useLang } from "@/lib/i18n";
 import type { Place } from "@/lib/geocode";
 import { rankForShift } from "@/lib/match";
 import { latLngToGrid, nearestRegion, regionById } from "@/lib/regions";
@@ -24,6 +26,8 @@ const todayIndex = () => (new Date().getDay() + 6) % 7; // Mon = 0
 
 export function SearchDemo() {
   const [region, setRegion] = useRegion();
+  const [lang] = useLang();
+  const t = (c: { en: string; es: string }) => c[lang];
   const [place, setPlace] = useState<Place | null>(null);
   const [prefs, setPrefs] = useState<Prefs>({ day: todayIndex(), start: 8, end: 14, role: "HHA", language: "Spanish", required: false, skill: "" });
   const [query, setQuery] = useState<{ shift: Shift; client: Client; regionId: string } | null>(null);
@@ -51,10 +55,17 @@ export function SearchDemo() {
     const near = nearestRegion(p.lat, p.lng);
     const regionId = near.region.id;
     if (regionId !== region) setRegion(regionId);
-    setFar(near.km > 60 ? `${p.address} is ${Math.round(near.km * 0.621)} miles from the nearest demo office (${near.region.city}). Live agencies see their own roster wherever they are.` : null);
+    setFar(
+      near.km > 60
+        ? t({
+            en: `${p.address} is ${Math.round(near.km * 0.621)} miles from the nearest demo office (${near.region.city}). Live agencies see their own roster wherever they are.`,
+            es: `${p.address} está a ${Math.round(near.km * 0.621)} millas de la oficina de muestra más cercana (${near.region.city}). Las agencias activas ven su propio equipo dondequiera que estén.`,
+          })
+        : null,
+    );
     const g = latLngToGrid(p.lat, p.lng, regionId);
     const street = p.address.split(",")[0];
-    const client: Client = { id: "adhoc", alias: "New client", area: street, needs: [], x: g.x, y: g.y };
+    const client: Client = { id: "adhoc", alias: t({ en: "New client", es: "Cliente nuevo" }), area: street, needs: [], x: g.x, y: g.y };
     const shift: Shift = {
       id: "adhoc",
       clientId: "adhoc",
@@ -79,7 +90,11 @@ export function SearchDemo() {
 
   return (
     <>
-      <PageHead eyebrow="Find caregivers" title="Who's free near the client?" sub="Type the exact address. Cercana ranks every eligible caregiver around it." />
+      <PageHead
+        eyebrow={t({ en: "Find caregivers", es: "Buscar cuidadores" })}
+        title={t({ en: "Who's free near the client?", es: "¿Quién está libre cerca del cliente?" })}
+        sub={t({ en: "Type the exact address. Cercana ranks every eligible caregiver around it.", es: "Escriba la dirección exacta. Cercana ordena a cada cuidador elegible de la zona." })}
+      />
       <Card className="mb-6 p-6">
         <form
           onSubmit={(e) => {
@@ -90,6 +105,7 @@ export function SearchDemo() {
         >
           <AddressSearch
             key={place?.address ?? "empty"}
+            label={t({ en: "Client address", es: "Dirección del cliente" })}
             defaultValue={place?.address ?? ""}
             className="sm:col-span-2 lg:col-span-6"
             near={center}
@@ -99,19 +115,19 @@ export function SearchDemo() {
             }}
           />
           <label className="text-sm font-medium">
-            Day
+            {t({ en: "Day", es: "Día" })}
             <select value={prefs.day} onChange={(e) => update({ day: Number(e.target.value) })} className="field">
               {DAYS.map((d, i) => (
                 <option key={d} value={i}>
-                  {d}
-                  {i === todayIndex() ? " (today)" : ""}
+                  {demoDay(i, lang)}
+                  {i === todayIndex() ? t({ en: " (today)", es: " (hoy)" }) : ""}
                 </option>
               ))}
             </select>
           </label>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-sm font-medium">
-              From
+              {t({ en: "From", es: "Desde" })}
               <select value={prefs.start} onChange={(e) => update({ start: Number(e.target.value) })} className="field px-2">
                 {HOURS.map((h) => (
                   <option key={h} value={h}>
@@ -121,7 +137,7 @@ export function SearchDemo() {
               </select>
             </label>
             <label className="text-sm font-medium">
-              To
+              {t({ en: "To", es: "Hasta" })}
               <select value={prefs.end} onChange={(e) => update({ end: Number(e.target.value) })} className="field px-2">
                 {HOURS.map((h) => (
                   <option key={h} value={h}>
@@ -132,39 +148,45 @@ export function SearchDemo() {
             </label>
           </div>
           <label className="text-sm font-medium">
-            Role
+            {t({ en: "Role", es: "Rol" })}
             <select value={prefs.role} onChange={(e) => update({ role: e.target.value as Role })} className="field">
               {["Companion", "HHA", "CNA", "LPN"].map((r) => (
-                <option key={r}>{r}</option>
+                <option key={r} value={r}>
+                  {demoRole(r, lang)}
+                </option>
               ))}
             </select>
           </label>
           <label className="text-sm font-medium">
-            Skill
+            {t({ en: "Skill", es: "Habilidad" })}
             <select value={prefs.skill} onChange={(e) => update({ skill: e.target.value })} className="field">
-              <option value="">Any</option>
+              <option value="">{t({ en: "Any", es: "Cualquiera" })}</option>
               {SKILLS.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {demoText(s, lang)}
+                </option>
               ))}
             </select>
           </label>
           <div className="text-sm font-medium lg:col-span-2">
-            <label htmlFor="lang">Language</label>
+            <label htmlFor="lang">{t({ en: "Language", es: "Idioma" })}</label>
             <div className="flex gap-2">
               <select id="lang" value={prefs.language} onChange={(e) => update({ language: e.target.value })} className="field">
                 {["Any", "Spanish", "English", "Haitian Creole"].map((l) => (
-                  <option key={l}>{l}</option>
+                  <option key={l} value={l}>
+                    {l === "Any" ? t({ en: "Any", es: "Cualquiera" }) : demoLang(l, lang)}
+                  </option>
                 ))}
               </select>
               <label className="mt-2 flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-line px-3 text-sm font-normal">
                 <input type="checkbox" checked={prefs.required} onChange={(e) => update({ required: e.target.checked })} className="size-4 accent-[rgb(var(--brand))]" />
-                Required
+                {t({ en: "Required", es: "Obligatorio" })}
               </label>
             </div>
           </div>
           <div className="flex items-end sm:col-span-2 lg:col-span-6 lg:justify-end">
             <Button type="submit" className="w-full lg:w-auto">
-              <Search className="size-4" /> Rank caregivers
+              <Search className="size-4" /> {t({ en: "Rank caregivers", es: "Ordenar cuidadores" })}
             </Button>
           </div>
         </form>
@@ -178,8 +200,8 @@ export function SearchDemo() {
         <Card>
           <EmptyState
             icon={MapPin}
-            title="Enter the client's address to rank your roster"
-            body="You'll see who's eligible, why, and who was screened out, then send offers in one click."
+            title={t({ en: "Enter the client's address to rank your roster", es: "Escriba la dirección del cliente para ordenar su equipo" })}
+            body={t({ en: "You'll see who's eligible, why, and who was screened out, then send offers in one click.", es: "Verá quién es elegible, por qué y a quién se descartó, y luego enviará ofertas con un clic." })}
             action={
               <Button
                 variant="secondary"
@@ -188,7 +210,7 @@ export function SearchDemo() {
                   run(SAMPLE);
                 }}
               >
-                Use a sample Miami address
+                {t({ en: "Use a sample Miami address", es: "Usar una dirección de muestra en Miami" })}
               </Button>
             }
           />

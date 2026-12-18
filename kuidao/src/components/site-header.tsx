@@ -18,8 +18,8 @@ import { cn } from "@/lib/cn";
 function AudienceTabs({ audience, className }: { audience: Audience; className?: string }) {
   const t = useT();
   const tabs: { id: Audience; href: string; label: string }[] = [
-    { id: "agency", href: "/", label: audience === "caregiver" ? t({ en: "Agencies", es: "Agencias" }) : "Agencies" },
-    { id: "caregiver", href: "/caregivers", label: audience === "caregiver" ? t({ en: "Caregivers", es: "Cuidadores" }) : "Caregivers" },
+    { id: "agency", href: "/", label: t({ en: "Agencies", es: "Agencias" }) },
+    { id: "caregiver", href: "/caregivers", label: t({ en: "Caregivers", es: "Cuidadores" }) },
   ];
   const ref = useRef<HTMLElement>(null);
   return (
@@ -47,7 +47,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const audience = audienceFromPath(pathname);
   const t = useT();
-  const L = (c: Copy) => (audience === "caregiver" ? t(c) : c.en);
+  const L = (c: Copy) => t(c);
   const nav = SITE_NAV[audience];
   const { login, cta } = SITE_CTA[audience];
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1">
-          {audience === "caregiver" && <LangToggle compact className="hidden sm:inline-flex" />}
+          <LangToggle compact className="hidden sm:inline-flex" />
           <ThemeToggle />
           <Link href={login} className="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-muted hover:text-ink sm:inline-flex">
             {L({ en: "Log in", es: "Entrar" })}
@@ -75,7 +75,7 @@ export function SiteHeader() {
           <ButtonLink href={cta.href} size="sm" className="hidden sm:inline-flex">
             {L(cta.label)}
           </ButtonLink>
-          <IconButton label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)} aria-expanded={open} className="xl:hidden" tooltipSide="left">
+          <IconButton label={open ? t({ en: "Close menu", es: "Cerrar menú" }) : t({ en: "Open menu", es: "Abrir menú" })} onClick={() => setOpen((v) => !v)} aria-expanded={open} className="xl:hidden" tooltipSide="left">
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </IconButton>
         </div>
@@ -84,7 +84,7 @@ export function SiteHeader() {
         <nav aria-label="Menu" className="border-t border-line bg-bg px-4 pb-4 xl:hidden">
           <div className="flex flex-wrap items-center gap-2 pt-3">
             <AudienceTabs audience={audience} className="md:hidden" />
-            {audience === "caregiver" && <LangToggle compact className="sm:hidden" />}
+            <LangToggle compact className="sm:hidden" />
           </div>
           {[...nav, { href: login, label: { en: "Log in", es: "Entrar" } }, cta].map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center border-b border-line text-sm font-medium">

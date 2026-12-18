@@ -12,6 +12,11 @@ import { SlideOver } from "@/components/ui/slide-over";
 import { useToast } from "@/components/ui/toast";
 import { useSlashFocus } from "@/components/ui/use-slash-focus";
 import { cn } from "@/lib/cn";
+import { useLang } from "@/lib/i18n";
+import { langLabel, roleLabel } from "@/lib/catalog";
+import { serverMsg } from "@/lib/server-errors-es";
+
+const FIELD_ES: Record<string, string> = { name: "Nombre completo", email: "Correo", phone: "Celular", role: "Rol", zip: "Código postal", languages: "Idiomas" };
 import { importRoster, inviteRoster, removeRosterEntry } from "@/server/actions/roster";
 import type { RosterRow } from "@/server/queries";
 
@@ -56,6 +61,8 @@ export function LiveRoster({ rows }: { rows: RosterRow[] }) {
   const [status, setStatus] = useState<Status>("all");
   const search = useRef<HTMLInputElement>(null);
   useSlashFocus(search);
+  const [lang] = useLang();
+  const t = (c: { en: string; es: string }) => c[lang];
 
   const searched = useMemo(() => rows.filter((r) => !q || `${r.name} ${r.email ?? ""} ${r.role ?? ""} ${r.zip ?? ""}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
   const shown = searched.filter((r) => status === "all" || statusOf(r) === status);
@@ -72,11 +79,11 @@ export function LiveRoster({ rows }: { rows: RosterRow[] }) {
             onClick={() =>
               start(async () => {
                 const r = await inviteRoster(invitable.map((x) => x.id));
-                toast(r.ok ? `Invites sent to ${r.sent} caregivers` : r.error);
+                toast(r.ok ? t({ en: `Invites sent to ${r.sent} caregivers`, es: `Invitaciones enviadas a ${r.sent} cuidadores` }) : serverMsg(r.error, lang));
               })
             }
           >
-            <Mail className="size-4" /> Invite {invitable.length} by email
+            <Mail className="size-4" /> {t({ en: `Invite ${invitable.length} by email`, es: `Invitar a ${invitable.length} por correo` })}
           </Button>
         )}
         <Button onClick={() => setImporting(true)}>
@@ -87,30 +94,30 @@ export function LiveRoster({ rows }: { rows: RosterRow[] }) {
         {rows.length === 0 ? (
           <EmptyState
             icon={Users}
-            title="Your roster is empty"
-            body="Import your caregivers from a spreadsheet. Each one gets an email invite to a free profile, and joins your roster automatically."
-            action={<Button onClick={() => setImporting(true)}>Import from a spreadsheet</Button>}
+            title={t({ en: "Your roster is empty", es: "Su personal está vacío" })}
+            body={t({ en: "Import your caregivers from a spreadsheet. Each one gets an email invite to a free profile, and joins your roster automatically.", es: "Importe a sus cuidadores desde una hoja de cálculo. Cada uno recibe una invitación por correo a un perfil gratis y se suma a su personal automáticamente." })}
+            action={<Button onClick={() => setImporting(true)}>{t({ en: "Import from a spreadsheet", es: "Importar desde una hoja de cálculo" })}</Button>}
           />
         ) : (
           <>
             <div className="flex flex-wrap items-end gap-3 border-b border-line p-4">
               <div className="relative w-full sm:w-64">
                 <label htmlFor="roster-q" className="sr-only">
-                  Search roster
+                  {t({ en: "Search roster", es: "Buscar en su personal" })}
                 </label>
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-                <input ref={search} id="roster-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, email, role, ZIP" className="field mt-0 pl-11 pr-10" />
+                <input ref={search} id="roster-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "Name, email, role, ZIP", es: "Nombre, correo, rol, código postal" })} className="field mt-0 pl-11 pr-10" />
                 <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-line px-1.5 font-mono text-xs text-muted" aria-hidden="true">
                   /
                 </kbd>
               </div>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter roster">
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t({ en: "Filter roster", es: "Filtrar personal" })}>
                 {(
                   [
-                    ["all", "All"],
-                    ["joined", "On Cercana"],
-                    ["invited", "Invited"],
-                    ["not", "Not invited"],
+                    ["all", t({ en: "All", es: "Todos" })],
+                    ["joined", t({ en: "On Cercana", es: "En Cercana" })],
+                    ["invited", t({ en: "Invited", es: "Invitados" })],
+                    ["not", t({ en: "Not invited", es: "Sin invitar" })],
                   ] as [Status, string][]
                 ).map(([id, label]) => (
                   <button key={id} type="button" aria-pressed={status === id} onClick={() => setStatus(id)} className={cn("min-h-11 rounded-full border px-4 text-sm font-medium transition-colors", status === id ? "border-brand bg-brand-soft text-brand" : "border-line text-muted hover:text-ink")}>
@@ -123,12 +130,12 @@ export function LiveRoster({ rows }: { rows: RosterRow[] }) {
               <table className="w-full min-w-[720px] text-sm">
                 <thead className="border-b border-line bg-surface-2/60 text-left text-xs text-muted">
                   <tr>
-                    <th className="px-5 py-3 font-semibold">Caregiver</th>
-                    <th className="px-3 py-3 font-semibold">Role</th>
-                    <th className="px-3 py-3 font-semibold">Languages</th>
-                    <th className="px-3 py-3 font-semibold">Status</th>
+                    <th className="px-5 py-3 font-semibold">{t({ en: "Caregiver", es: "Cuidador" })}</th>
+                    <th className="px-3 py-3 font-semibold">{t({ en: "Role", es: "Rol" })}</th>
+                    <th className="px-3 py-3 font-semibold">{t({ en: "Languages", es: "Idiomas" })}</th>
+                    <th className="px-3 py-3 font-semibold">{t({ en: "Status", es: "Estado" })}</th>
                     <th className="px-3 py-3">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t({ en: "Actions", es: "Acciones" })}</span>
                     </th>
                   </tr>
                 </thead>
@@ -159,34 +166,34 @@ export function LiveRoster({ rows }: { rows: RosterRow[] }) {
                               ) : (
                                 <span className="font-semibold">{r.name}</span>
                               )}
-                              <span className="block text-xs text-muted">{[r.email, r.zip].filter(Boolean).join(" · ") || "No email"}</span>
+                              <span className="block text-xs text-muted">{[r.email, r.zip].filter(Boolean).join(" · ") || t({ en: "No email", es: "Sin correo" })}</span>
                             </span>
                           </span>
                         </td>
-                        <td className="px-3 py-3">{r.role ?? "—"}</td>
-                        <td className="px-3 py-3">{r.languages.join(", ") || "—"}</td>
+                        <td className="px-3 py-3">{r.role ? roleLabel(r.role, lang) : "—"}</td>
+                        <td className="px-3 py-3">{r.languages.map((l) => langLabel(l, lang)).join(", ") || "—"}</td>
                         <td className="px-3 py-3">
                           {st === "joined" ? (
                             <Badge tone="ok" dot>
-                              On Cercana{r.visible === false ? " · hidden" : ""}
+                              {t({ en: "On Cercana", es: "En Cercana" })}{r.visible === false ? t({ en: " · hidden", es: " · oculto" }) : ""}
                             </Badge>
                           ) : st === "invited" ? (
                             <Badge tone="info" dot>
-                              Invited
+                              {t({ en: "Invited", es: "Invitado" })}
                             </Badge>
                           ) : (
-                            <Badge tone="muted">{r.email ? "Not invited" : "Needs an email"}</Badge>
+                            <Badge tone="muted">{r.email ? t({ en: "Not invited", es: "Sin invitar" }) : t({ en: "Needs an email", es: "Falta el correo" })}</Badge>
                           )}
                         </td>
                         <td className="px-3 py-1 text-right">
                           <IconButton
-                            label={`Remove ${r.name} from roster`}
+                            label={t({ en: `Remove ${r.name} from roster`, es: `Quitar a ${r.name} del personal` })}
                             tooltipSide="left"
                             disabled={pending}
                             onClick={() =>
                               start(async () => {
                                 const x = await removeRosterEntry(r.id);
-                                toast(x.ok ? `${r.name} removed from your roster` : x.error);
+                                toast(x.ok ? t({ en: `${r.name} removed from your roster`, es: `${r.name} fue quitado de su personal` }) : serverMsg(x.error, lang));
                               })
                             }
                           >
@@ -209,6 +216,8 @@ export function LiveRoster({ rows }: { rows: RosterRow[] }) {
 
 function ImportPanel({ onClose }: { onClose: () => void }) {
   const toast = useToast();
+  const [lang] = useLang();
+  const t = (c: { en: string; es: string }) => c[lang];
   const [text, setText] = useState("");
   const [map, setMap] = useState<Record<FieldKey, number>>({ name: -1, email: -1, phone: -1, role: -1, zip: -1, languages: -1 });
   const [pending, start] = useTransition();
@@ -230,13 +239,16 @@ function ImportPanel({ onClose }: { onClose: () => void }) {
   }
 
   function submit() {
-    if (map.name < 0) return setErr("Match the Full name column first.");
+    if (map.name < 0) return setErr(t({ en: "Match the Full name column first.", es: "Primero asigne la columna de Nombre completo." }));
     const get = (row: string[], k: FieldKey) => (map[k] >= 0 ? row[map[k]] ?? "" : "");
     const rows = parsed.rows.map((r) => ({ name: get(r, "name"), email: get(r, "email"), phone: get(r, "phone"), role: get(r, "role"), zip: get(r, "zip"), languages: get(r, "languages") })).filter((r) => r.name);
     start(async () => {
       const r = await importRoster(rows);
-      if (!r.ok) return setErr(r.error);
-      toast(`Imported ${r.added}${r.linked ? ` · ${r.linked} already on Cercana` : ""}${r.skipped ? ` · ${r.skipped} skipped (check names and emails)` : ""}`);
+      if (!r.ok) return setErr(serverMsg(r.error, lang));
+      toast(t({
+        en: `Imported ${r.added}${r.linked ? ` · ${r.linked} already on Cercana` : ""}${r.skipped ? ` · ${r.skipped} skipped (check names and emails)` : ""}`,
+        es: `Importados ${r.added}${r.linked ? ` · ${r.linked} ya en Cercana` : ""}${r.skipped ? ` · ${r.skipped} omitidos (revise nombres y correos)` : ""}`,
+      }));
       onClose();
     });
   }
@@ -245,15 +257,15 @@ function ImportPanel({ onClose }: { onClose: () => void }) {
     <SlideOver
       open
       onClose={onClose}
-      title="Import your roster"
+      title={t({ en: "Import your roster", es: "Importar su personal" })}
       className="max-w-xl"
       footer={
         <div className="flex gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Close
+            {t({ en: "Close", es: "Cerrar" })}
           </Button>
           <Button className="flex-1" disabled={pending || parsed.rows.length === 0} onClick={submit}>
-            {pending ? "Importing…" : `Import ${parsed.rows.length || ""} caregivers`}
+            {pending ? t({ en: "Importing…", es: "Importando…" }) : t({ en: `Import ${parsed.rows.length || ""} caregivers`, es: `Importar ${parsed.rows.length || ""} cuidadores` })}
           </Button>
         </div>
       }
@@ -261,24 +273,24 @@ function ImportPanel({ onClose }: { onClose: () => void }) {
       <div className="space-y-5 p-6">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line p-6 text-center hover:bg-surface-2">
           <FileSpreadsheet className="size-6 text-muted" />
-          <span className="text-sm font-semibold">Choose a CSV file</span>
-          <span className="text-xs text-muted">Export from Excel or Google Sheets as CSV. Any column order.</span>
+          <span className="text-sm font-semibold">{t({ en: "Choose a CSV file", es: "Elegir un archivo CSV" })}</span>
+          <span className="text-xs text-muted">{t({ en: "Export from Excel or Google Sheets as CSV. Any column order.", es: "Expórtelo de Excel o Google Sheets como CSV. Las columnas pueden ir en cualquier orden." })}</span>
           <input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => e.target.files?.[0] && load(await e.target.files[0].text())} />
         </label>
         <label className="block text-sm font-medium">
-          Or paste it here
+          {t({ en: "Or paste it here", es: "O péguelo aquí" })}
           <textarea className="field min-h-28 font-mono text-xs" value={text} onChange={(e) => load(e.target.value)} placeholder={"Name,Email,Role,Zip,Languages\nAna Pérez,ana@example.com,HHA,33125,Spanish;English"} />
         </label>
         {parsed.headers.length > 0 && (
           <div>
-            <p className="text-sm font-semibold">Match your columns</p>
+            <p className="text-sm font-semibold">{t({ en: "Match your columns", es: "Asigne sus columnas" })}</p>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
               {FIELDS.map((f) => (
                 <label key={f.key} className="block text-sm font-medium">
-                  {f.label}
-                  {f.required && " (required)"}
+                  {lang === "es" ? FIELD_ES[f.key] : f.label}
+                  {f.required && t({ en: " (required)", es: " (obligatorio)" })}
                   <select className="field" value={map[f.key]} onChange={(e) => setMap({ ...map, [f.key]: Number(e.target.value) })}>
-                    <option value={-1}>Not in my file</option>
+                    <option value={-1}>{t({ en: "Not in my file", es: "No está en mi archivo" })}</option>
                     {parsed.headers.map((h, i) => (
                       <option key={i} value={i}>
                         {h}
@@ -289,7 +301,10 @@ function ImportPanel({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted">
-              {parsed.rows.length} rows found. Caregivers need an email to get an invite; they join your roster automatically when they sign up with it.
+              {t({
+                en: `${parsed.rows.length} rows found. Caregivers need an email to get an invite; they join your roster automatically when they sign up with it.`,
+                es: `${parsed.rows.length} filas encontradas. Los cuidadores necesitan un correo para recibir la invitación; se suman a su personal automáticamente cuando se registran con él.`,
+              })}
             </p>
           </div>
         )}

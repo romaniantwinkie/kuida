@@ -25,3 +25,9 @@ export const SLOTS = [
 ] as const;
 
 export const AGENCY_TYPES = ["Home health agency", "Home care (non-medical) agency", "Nurse registry"] as const;
+
+/** Shows a stored English value in the reader's language. Unknown values pass through as stored. */
+export const langLabel = (v: string, lang: "en" | "es") => (lang === "es" ? (LANGUAGE_ES[v] ?? v) : v);
+export const skillLabel = (v: string, lang: "en" | "es") => (lang === "es" ? (SKILL_ES[v] ?? v) : v);
+export const ROLE_ES: Record<string, string> = { Companion: "Acompañante", HHA: "HHA", CNA: "CNA", LPN: "LPN" };
+export const roleLabel = (v: string, lang: "en" | "es") => (lang === "es" ? (ROLE_ES[v] ?? v) : v);

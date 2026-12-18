@@ -58,14 +58,14 @@ async function caregiverSignup(b, { first, last, email, zip, role, langs }) {
   const txt = path.join(tmp, "fake.pdf"); fs.writeFileSync(txt, "not really a pdf");
 
   // ---- agency (approved)
-  const owner = `owner2-${tag}@sunrise.test`;
+  const owner = `owner2-${tag}@mangrove.test`;
   const ac = await b.newContext({ viewport: { width: 1360, height: 900 } }); const a = await ac.newPage(); a.on("pageerror", (e) => errs.push(e.message));
   await a.goto(`${BASE}/signup/agency`);
-  await a.getByLabel("Agency legal name").fill(`Sunrise Home Health ${tag}`); await a.getByLabel("Office ZIP code").fill("33125");
+  await a.getByLabel("Agency legal name").fill(`Mangrove Lane Home Care ${tag}`); await a.getByLabel("Office ZIP code").fill("33125");
   await a.getByLabel(/license number/).fill("HHA-299991234"); await a.getByLabel("Work email").fill(owner);
   await a.getByRole("button", { name: "Continue" }).click(); await a.getByRole("button", { name: "Create office" }).click();
   await a.getByLabel("Code").fill(await code(owner)); await a.getByRole("button", { name: "Log in" }).click(); await a.waitForURL(`${BASE}/app`);
-  psql(`update agencies set status='approved' where name='Sunrise Home Health ${tag}'`);
+  psql(`update agencies set status='approved' where name='Mangrove Lane Home Care ${tag}'`);
 
   // ---- caregivers
   const mariaEmail = `maria2-${tag}@example.test`;
@@ -96,7 +96,7 @@ async function caregiverSignup(b, { first, last, email, zip, role, langs }) {
   // ---- María: accept, upload, share
   await mailText(mariaEmail, /would like to connect/); ok(true, "caregiver emailed about the request");
   await q.reload(); await q.getByText(/Wants to connect about/).waitFor();
-  await q.getByRole("button", { name: "Connect", exact: true }).click(); await q.getByText(/Connected with Sunrise/).waitFor();
+  await q.getByRole("button", { name: "Connect", exact: true }).click(); await q.getByText(/Connected with Mangrove/).waitFor();
   await mailText(owner, /accepted your request/); ok(true, "caregiver accepted; agency emailed");
   // upload CPR (PNG) and a fake PDF (rejected)
   await q.locator("li", { hasText: "CPR certificate" }).getByRole("button", { name: "Upload" }).click();
@@ -108,7 +108,7 @@ async function caregiverSignup(b, { first, last, email, zip, role, langs }) {
   await q.locator("#vault-upload input[type=file]").setInputFiles(png); await q.getByRole("button", { name: "Upload", exact: true }).last().click(); await q.getByText("Uploaded and encrypted").last().waitFor();
   const onDisk = psql(`select storage_key from caregiver_documents d join users u on u.id=d.user_id where u.email='${mariaEmail}' and doc_key='cpr'`);
   ok(onDisk.length === 32, "document stored encrypted (metadata only in the database)");
-  await q.reload(); await q.getByRole("button", { name: /Sunrise Home Health/ }).click();
+  await q.reload(); await q.getByRole("button", { name: /Mangrove Lane Home Care/ }).click();
   await q.getByRole("button", { name: /Share the 2 they ask for/ }).click(); await q.getByText(/Shared 2 with/).waitFor();
   ok(true, "caregiver shared her 2 uploaded documents (incl. sensitive, since connected)");
 
@@ -118,7 +118,7 @@ async function caregiverSignup(b, { first, last, email, zip, role, langs }) {
   const res = await a.request.get(`${BASE}/api/vault/${mariaId}/cpr`);
   ok(res.status() === 200 && res.headers()["content-type"] === "image/png" && (await res.body()).length === 70, "agency opened the decrypted document");
   await a.getByRole("button", { name: /Request the \d+ missing/ }).click(); await a.getByText(/Asked María for/).waitFor(); ok(true, "agency requested the missing documents");
-  await q.reload(); await q.getByText(/Sunrise Home Health .* asked for/).waitFor(); ok(true, "caregiver sees the document request");
+  await q.reload(); await q.getByText(/Mangrove Lane Home Care .* asked for/).waitFor(); ok(true, "caregiver sees the document request");
   await q.getByText(/viewed CPR certificate/).waitFor(); ok(true, "caregiver sees who viewed her document");
   const anon = await (await b.newContext()).request.get(`${BASE}/api/vault/${mariaId}/cpr`); ok(anon.status() === 401, "logged-out request refused");
 

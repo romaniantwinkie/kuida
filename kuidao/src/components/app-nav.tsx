@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, CalendarRange, FileCheck2, FileClock, Home, LogOut, MessageSquare, Search, UserPlus, Users } from "lucide-react";
+import { CalendarRange, FileCheck2, FileClock, Home, LogOut, Search, UserPlus, Users } from "lucide-react";
 import { signOut } from "@/server/actions/auth";
 import { Logo } from "@/components/logo";
 import { OfficeSwitcher } from "@/components/office-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/cn";
 import { SHIFTS } from "@/lib/data";
-import { unreadCount } from "@/lib/messages";
 import { IconButton } from "@/components/ui/icon-button";
 import { useModKey } from "@/components/command-palette";
+import { LangToggle } from "@/components/lang-toggle";
+import { useLang } from "@/lib/i18n";
+
+type Copy = { en: string; es: string };
 
 const open = SHIFTS.filter((s) => s.status !== "filled").length;
 
@@ -19,22 +22,20 @@ const open = SHIFTS.filter((s) => s.status !== "filled").length;
 export type Account = { email: string; name: string | null; agency: string; role: "owner" | "scheduler"; status: string; openShifts: number };
 
 export const APP_NAV = [
-  { href: "/app", label: "Today", icon: Home },
-  { href: "/app/shifts", label: "Shifts", icon: CalendarRange, count: open },
-  { href: "/app/search", label: "Find caregivers", icon: Search },
-  { href: "/app/roster", label: "Roster", icon: Users },
-  { href: "/app/messages", label: "Messages", icon: MessageSquare, count: unreadCount },
-  { href: "/app/copilot", label: "Copilot", icon: Bot },
-  { href: "/app/compliance", label: "Compliance log", icon: FileClock },
-  { href: "/app/settings", label: "Required documents", icon: FileCheck2 },
-];
+  { href: "/app", label: { en: "Today", es: "Hoy" }, icon: Home },
+  { href: "/app/shifts", label: { en: "Shifts", es: "Turnos" }, icon: CalendarRange, count: open },
+  { href: "/app/search", label: { en: "Find caregivers", es: "Buscar cuidadores" }, icon: Search },
+  { href: "/app/roster", label: { en: "Roster", es: "Personal" }, icon: Users },
+  { href: "/app/compliance", label: { en: "Record", es: "Registro" }, icon: FileClock },
+  { href: "/app/settings", label: { en: "Settings", es: "Configuración" }, icon: FileCheck2 },
+] as { href: string; label: Copy; icon: typeof Home; count?: number }[];
 
 const openSearch = () => window.dispatchEvent(new Event("cercana:command"));
 
 function navFor(account?: Account) {
   if (!account) return APP_NAV;
-  const nav = APP_NAV.map((n) => (n.href === "/app/shifts" ? { ...n, count: account.openShifts } : n.href === "/app/messages" ? { ...n, count: 0 } : n));
-  return [...nav, { href: "/app/team", label: "Team", icon: UserPlus, count: 0 }];
+  const nav = APP_NAV.map((n) => (n.href === "/app/shifts" ? { ...n, count: account.openShifts } : n));
+  return [...nav, { href: "/app/team", label: { en: "Team", es: "Equipo" }, icon: UserPlus, count: 0 }];
 }
 
 const initials = (a: Account) =>
@@ -50,6 +51,8 @@ function isActive(pathname: string, href: string) {
 }
 
 export function AppSidebar({ account }: { account?: Account }) {
+  const [lang] = useLang();
+  const t = (c: Copy) => c[lang];
   const pathname = usePathname();
   const mod = useModKey();
   const nav = navFor(account);
@@ -61,7 +64,13 @@ export function AppSidebar({ account }: { account?: Account }) {
       {account ? (
         <div className="mx-3 rounded-xl border border-line px-3 py-2">
           <p className="truncate text-sm font-semibold">{account.agency}</p>
-          <p className="text-xs text-muted">{account.status === "approved" ? "Verified agency" : "License check in progress"}</p>
+          <p className="text-xs text-muted">
+            {account.status === "approved"
+              ? t({ en: "Verified agency", es: "Agencia verificada" })
+              : account.status === "suspended"
+                ? t({ en: "Suspended", es: "Suspendida" })
+                : t({ en: "License check in progress", es: "Revisando la licencia" })}
+          </p>
         </div>
       ) : (
         <OfficeSwitcher className="mx-3" />
@@ -72,10 +81,10 @@ export function AppSidebar({ account }: { account?: Account }) {
         className="mx-3 mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-line px-3 text-sm text-muted hover:bg-surface-2 hover:text-ink"
       >
         <Search className="size-4" />
-        <span className="flex-1 text-left">Search</span>
+        <span className="flex-1 text-left">{t({ en: "Search", es: "Buscar" })}</span>
         <kbd className="rounded-md border border-line px-1.5 text-xs">{mod}</kbd>
       </button>
-      <nav aria-label="Console" className="mt-3 flex-1 space-y-1 px-3">
+      <nav aria-label={t({ en: "Console", es: "Consola" })} className="mt-3 flex-1 space-y-1 px-3">
         {nav.map((n) => {
           const active = isActive(pathname, n.href);
           return (
@@ -88,22 +97,25 @@ export function AppSidebar({ account }: { account?: Account }) {
               )}
             >
               <n.icon className="size-[18px]" strokeWidth={1.9} />
-              <span className="flex-1">{n.label}</span>
-              {n.count ? <span className="min-w-6 rounded-full bg-brand px-2 text-center text-xs font-semibold text-brand-ink" aria-label={`${n.count} new`}>{n.count}</span> : null}
+              <span className="flex-1">{t(n.label)}</span>
+              {n.count ? <span className="min-w-6 rounded-full bg-brand px-2 text-center text-xs font-semibold text-brand-ink" aria-label={t({ en: `${n.count} open`, es: `${n.count} abiertos` })}>{n.count}</span> : null}
             </Link>
           );
         })}
       </nav>
       {!account && (
         <div className="m-3 rounded-2xl border border-line bg-surface-2 p-4">
-          <p className="text-sm font-semibold">Demo data</p>
-          <p className="mt-1 text-xs text-muted">Sample office. Nothing here is a real person.</p>
+          <p className="text-sm font-semibold">{t({ en: "Demo data", es: "Datos de muestra" })}</p>
+          <p className="mt-1 text-xs text-muted">{t({ en: "Sample office. Nothing here is a real person.", es: "Oficina de muestra. Nadie aquí es una persona real." })}</p>
           <Link href="/sign-in" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline">
-            Log in to your office
+            {t({ en: "Log in to your office", es: "Entrar a su oficina" })}
           </Link>
         </div>
       )}
-      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
+      <div className="border-t border-line px-4 pt-3">
+        <LangToggle className="w-full justify-center" />
+      </div>
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
         <span className="flex min-w-0 items-center gap-2 text-sm">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">{account ? initials(account) : "AM"}</span>
           <span className="truncate">{account ? account.name ?? account.email : "Ana M."}</span>
@@ -112,7 +124,7 @@ export function AppSidebar({ account }: { account?: Account }) {
           <ThemeToggle tooltipSide="top" />
           {account && (
             <form action={signOut}>
-              <IconButton label="Log out" type="submit" tooltipSide="top">
+              <IconButton label={t({ en: "Log out", es: "Salir" })} type="submit" tooltipSide="top">
                 <LogOut className="size-5" />
               </IconButton>
             </form>
@@ -124,6 +136,8 @@ export function AppSidebar({ account }: { account?: Account }) {
 }
 
 export function AppTopbar({ account }: { account?: Account }) {
+  const [lang] = useLang();
+  const t = (c: Copy) => c[lang];
   const pathname = usePathname();
   const mod = useModKey();
   const nav = navFor(account);
@@ -132,20 +146,21 @@ export function AppTopbar({ account }: { account?: Account }) {
       <div className="flex h-14 items-center justify-between px-4">
         <Logo href="/app" />
         <span className="flex items-center">
-          <IconButton label="Search" shortcut={mod} onClick={openSearch}>
+          <LangToggle compact />
+          <IconButton label={t({ en: "Search", es: "Buscar" })} shortcut={mod} onClick={openSearch}>
             <Search className="size-5" />
           </IconButton>
           <ThemeToggle tooltipSide="left" />
           {account && (
             <form action={signOut}>
-              <IconButton label="Log out" type="submit" tooltipSide="left">
+              <IconButton label={t({ en: "Log out", es: "Salir" })} type="submit" tooltipSide="left">
                 <LogOut className="size-5" />
               </IconButton>
             </form>
           )}
         </span>
       </div>
-      <nav aria-label="Console" className="flex gap-2 overflow-x-auto px-3 pb-2">
+      <nav aria-label={t({ en: "Console", es: "Consola" })} className="flex gap-2 overflow-x-auto px-3 pb-2">
         {nav.map((n) => (
           <Link
             key={n.href}
@@ -155,7 +170,7 @@ export function AppTopbar({ account }: { account?: Account }) {
               isActive(pathname, n.href) ? "bg-brand text-brand-ink" : "bg-surface-2 text-muted",
             )}
           >
-            <n.icon className="size-4" /> {n.label}
+            <n.icon aria-hidden="true" className="size-4" /> {t(n.label)}
           </Link>
         ))}
       </nav>

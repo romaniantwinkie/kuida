@@ -9,6 +9,8 @@ import { useToast } from "@/components/ui/toast";
 import { docByKey, type Requirement } from "@/lib/documents";
 import { requestConnection } from "@/server/actions/connect";
 import { requestDocuments } from "@/server/actions/vault";
+import { useLang } from "@/lib/i18n";
+import { serverMsg } from "@/lib/server-errors-es";
 
 type Shared = { docKey: string; label: string; expiresOn: string | null; shareEnds: Date };
 
@@ -32,6 +34,9 @@ export function AgencyCaregiverDocs({
 }) {
   const toast = useToast();
   const [pending, start] = useTransition();
+  const [lang] = useLang();
+  const t = (c: { en: string; es: string }) => c[lang];
+  const day = (d: Date | string) => new Date(d).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" });
   const [asked, setAsked] = useState<string[]>(requested);
   const [conn, setConn] = useState(connection);
   const byKey = new Map(shared.map((s) => [s.docKey, s]));
@@ -44,15 +49,15 @@ export function AgencyCaregiverDocs({
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <FileCheck2 className="size-4" /> Documents
+            <FileCheck2 className="size-4" /> {t({ en: "Documents", es: "Documentos" })}
           </span>
         }
-        subtitle={`${have} of your ${required.length} required documents shared with you`}
+        subtitle={t({ en: `${have} of your ${required.length} required documents shared with you`, es: `${have} de sus ${required.length} documentos requeridos compartidos con usted` })}
         action={
           conn === "connected" ? (
-            <Badge tone="ok">Connected</Badge>
+            <Badge tone="ok">{t({ en: "Connected", es: "Conectado" })}</Badge>
           ) : conn === "requested" ? (
-            <Badge tone="info">Request sent</Badge>
+            <Badge tone="info">{t({ en: "Request sent", es: "Solicitud enviada" })}</Badge>
           ) : (
             <Button
               size="sm"
@@ -60,13 +65,13 @@ export function AgencyCaregiverDocs({
               onClick={() =>
                 start(async () => {
                   const r = await requestConnection(caregiverId);
-                  if (!r.ok) return toast(r.error);
+                  if (!r.ok) return toast(serverMsg(r.error, lang));
                   setConn("requested");
-                  toast(`Request sent to ${firstName}`);
+                  toast(t({ en: `Request sent to ${firstName}`, es: `Solicitud enviada a ${firstName}` }));
                 })
               }
             >
-              Connect
+              {t({ en: "Connect", es: "Conectar" })}
             </Button>
           )
         }
@@ -79,21 +84,21 @@ export function AgencyCaregiverDocs({
           return (
             <li key={d.key} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
               <span className="min-w-0 flex-1">
-                <span className="font-medium">{d.en}</span>
-                {d.status === "optional" && <span className="text-muted"> · optional</span>}
+                <span className="font-medium">{lang === "es" && d.es ? d.es : d.en}</span>
+                {d.status === "optional" && <span className="text-muted">{t({ en: " · optional", es: " · opcional" })}</span>}
                 <span className="block text-xs text-muted">
                   {s
-                    ? `${s.expiresOn ? `${expired ? "Expired" : "Valid until"} ${s.expiresOn} · ` : ""}shared until ${new Date(s.shareEnds).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+                    ? `${s.expiresOn ? `${expired ? t({ en: "Expired", es: "Venció" }) : t({ en: "Valid until", es: "Válido hasta" })} ${s.expiresOn} · ` : ""}${t({ en: "shared until", es: "compartido hasta" })} ${day(s.shareEnds)}`
                     : asked.includes(d.key)
-                      ? "You asked for this"
+                      ? t({ en: "You asked for this", es: "Usted lo pidió" })
                       : inVault.includes(d.key)
                         ? sensitive && conn !== "connected"
-                          ? "In their vault · shared only after you connect"
-                          : "In their vault, not shared with you yet"
-                        : "Not in their vault yet"}
+                          ? t({ en: "In their vault · shared only after you connect", es: "En su archivo · se comparte solo al conectarse" })
+                          : t({ en: "In their vault, not shared with you yet", es: "En su archivo, aún no compartido con usted" })
+                        : t({ en: "Not in their vault yet", es: "Aún no está en su archivo" })}
                 </span>
               </span>
-              {sensitive && !s && <Lock className="size-4 text-muted" aria-label="Sensitive document" />}
+              {sensitive && !s && <Lock className="size-4 text-muted" aria-label={t({ en: "Sensitive document", es: "Documento sensible" })} />}
               {s ? (
                 <a
                   href={`/api/vault/${caregiverId}/${d.key}`}
@@ -101,10 +106,10 @@ export function AgencyCaregiverDocs({
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-medium hover:bg-surface-2"
                 >
-                  <Eye className="size-4" /> View
+                  <Eye className="size-4" /> {t({ en: "View", es: "Ver" })}
                 </a>
               ) : (
-                <Badge tone={asked.includes(d.key) ? "info" : "muted"}>{asked.includes(d.key) ? "Requested" : "Not shared"}</Badge>
+                <Badge tone={asked.includes(d.key) ? "info" : "muted"}>{asked.includes(d.key) ? t({ en: "Requested", es: "Pedido" }) : t({ en: "Not shared", es: "No compartido" })}</Badge>
               )}
             </li>
           );
@@ -113,7 +118,7 @@ export function AgencyCaregiverDocs({
       {missing.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
           <p className="text-sm text-muted">
-            {firstName} chooses what to share. Every view is logged and shown to them.
+            {t({ en: `${firstName} chooses what to share. Every view is logged and shown to them.`, es: `${firstName} decide qué compartir. Cada vista queda registrada y se le muestra.` })}
           </p>
           <Button
             size="sm"
@@ -123,13 +128,13 @@ export function AgencyCaregiverDocs({
               start(async () => {
                 const keys = missing.map((d) => d.key);
                 const r = await requestDocuments(caregiverId, keys);
-                if (!r.ok) return toast(r.error);
+                if (!r.ok) return toast(serverMsg(r.error, lang));
                 setAsked((a) => [...a, ...keys]);
-                toast(`Asked ${firstName} for ${keys.length} documents`);
+                toast(t({ en: `Asked ${firstName} for ${keys.length} documents`, es: `Le pidió ${keys.length} documentos a ${firstName}` }));
               })
             }
           >
-            <Send className="size-4" /> Request the {missing.length} missing
+            <Send className="size-4" /> {t({ en: `Request the ${missing.length} missing`, es: `Pedir los ${missing.length} que faltan` })}
           </Button>
         </div>
       )}

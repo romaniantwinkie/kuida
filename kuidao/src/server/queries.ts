@@ -93,11 +93,12 @@ export async function caregiverForAgency(caregiverId: string) {
 
 /** The agency's document checklist, or the standard list if it hasn't customized one. */
 export async function agencyRequirements(agencyId: string) {
-  const { DEFAULT_REQUIREMENTS } = await import("@/lib/documents");
+  const { DEFAULT_REQUIREMENTS, NEVER_STORED } = await import("@/lib/documents");
   const rows = await sql<{ key: string; labelEn: string; labelEs: string; status: "required" | "optional"; custom: boolean }[]>`
     select key, label_en, label_es, status, custom from agency_documents where agency_id = ${agencyId} order by position`;
   if (!rows.length) return { list: DEFAULT_REQUIREMENTS, customized: false };
-  return { list: rows.map((r) => ({ key: r.key, en: r.labelEn, es: r.labelEs, status: r.status, custom: r.custom })), customized: true };
+  const list = rows.filter((r) => !NEVER_STORED.has(r.key)).map((r) => ({ key: r.key, en: r.labelEn, es: r.labelEs, status: r.status, custom: r.custom }));
+  return { list, customized: true };
 }
 
 /** One shift for the detail page, with its rounded location. */

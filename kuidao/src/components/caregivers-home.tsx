@@ -21,8 +21,8 @@ const STEPS = [
   },
   {
     icon: MessageSquareText,
-    title: { en: "Get offers by text", es: "Recibe ofertas por texto" },
-    body: { en: "Pay, time and distance up front. Reply 1 if you're interested or 2 to pass. The agency reaches out to talk next steps.", es: "Pago, hora y distancia desde el inicio. Responde 1 si te interesa o 2 para pasar. La agencia te contacta para los próximos pasos." },
+    title: { en: "Get offers by text", es: "Recibe ofertas por mensaje de texto" },
+    body: { en: "Pay, time and distance up front. Reply 1 if you're interested or 2 to pass. The agency reaches out to talk next steps.", es: "Pago, hora y distancia desde el inicio. Responde 1 si te interesa o 2 si no. La agencia te contacta para los próximos pasos." },
   },
 ];
 
@@ -32,7 +32,7 @@ const BENEFITS = [
   { icon: Wallet, title: { en: "Pay shown up front", es: "El pago, desde el inicio" }, body: { en: "Every offer shows the hourly range before you say yes.", es: "Cada oferta muestra el pago por hora antes de aceptar." } },
   { icon: BellRing, title: { en: "Expiry reminders", es: "Recordatorios" }, body: { en: "We text you 30 days before a credential expires.", es: "Te avisamos 30 días antes de que un documento venza." } },
   { icon: Languages, title: { en: "English and Spanish", es: "Inglés y español" }, body: { en: "Offers, the app and help in your language.", es: "Ofertas, app y ayuda en tu idioma." } },
-  { icon: Smartphone, title: { en: "No app needed", es: "Sin app obligatoria" }, body: { en: "Everything works by text. The app is there when you want it.", es: "Todo funciona por texto. La app está cuando la quieras." } },
+  { icon: Smartphone, title: { en: "Text or app, your pick", es: "Por texto o en la app, tú eliges" }, body: { en: "Answer offers by text with no download, or add the Cercana app to your home screen and get alerts.", es: "Responde las ofertas por texto sin descargar nada, o agrega la app de Cercana a tu pantalla de inicio y recibe alertas." } },
 ];
 
 const FAQ = [
@@ -86,7 +86,7 @@ export function CaregiversHome({ openNear }: { openNear: number | null }) {
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6">
               {[
                 ["$0", t({ en: "forever", es: "siempre" })],
-                [t({ en: "1 upload", es: "1 envío" }), t({ en: "for every agency", es: "para todas" })],
+                [t({ en: "1 upload", es: "Subes 1 vez" }), t({ en: "for every agency", es: "y sirve para todas" })],
                 ["3 min", t({ en: "to sign up", es: "para registrarte" })],
               ].map(([k, v]) => (
                 <div key={v}>
@@ -133,7 +133,7 @@ export function CaregiversHome({ openNear }: { openNear: number | null }) {
                 { name: es ? "Licencia de HHA" : "HHA license", ok: true, note: "2027" },
                 { name: es ? "Certificado de CPR" : "CPR certificate", ok: true, note: es ? "vence en 4 m" : "4 mo left" },
                 { name: es ? "Examen físico" : "Physical exam", ok: true },
-                { name: es ? "12 h de in-services" : "12 h in-service", ok: true },
+                { name: es ? "12 h de in-service" : "12 h in-service", ok: true },
                 { name: es ? "Training ADRD" : "ADRD training", ok: true },
                 { name: es ? "Seguro de responsabilidad" : "Liability insurance", ok: false, note: es ? "subir" : "upload" },
               ],
@@ -147,9 +147,9 @@ export function CaregiversHome({ openNear }: { openNear: number | null }) {
       <section id="vault" className="border-y border-line bg-surface">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 [&>*]:min-w-0">
           <div>
-            <p className="eyebrow">{t({ en: "Your credential vault", es: "Tu bóveda de documentos" })}</p>
+            <p className="eyebrow">{t({ en: "Your credential vault", es: "Tus documentos" })}</p>
             <h2 className="mt-3 text-4xl font-semibold tracking-tight">
-              {t({ en: "Your documents, safe, and shared only when you say so.", es: "Tus documentos, seguros, y compartidos solo cuando tú dices." })}
+              {t({ en: "Your documents, safe, and shared only when you say so.", es: "Tus documentos, seguros, y compartidos solo cuando tú digas." })}
             </h2>
             <p className="mt-4 max-w-[60ch] leading-relaxed text-muted">
               {t({
@@ -162,7 +162,7 @@ export function CaregiversHome({ openNear }: { openNear: number | null }) {
                 { icon: ShieldCheck, t: { en: "Private by default", es: "Privado desde el inicio" }, b: { en: "Nothing is shared until you turn it on for an agency.", es: "Nada se comparte hasta que lo actives para una agencia." } },
                 { icon: Check, t: { en: "You pick each document", es: "Tú eliges cada documento" }, b: { en: "Share your ID with one agency and everything with another.", es: "Comparte tu ID con una agencia y todo con otra." } },
                 { icon: Clock, t: { en: "Access ends by itself", es: "El acceso termina solo" }, b: { en: "Sharing lasts 30 days unless you extend it. Stop any time.", es: "Se comparte por 30 días, salvo que lo extiendas. Puedes parar cuando quieras." } },
-                { icon: EyeOff, t: { en: "View-only, and logged", es: "Solo ver, y registrado" }, b: { en: "Agencies can't download. You see who looked and when.", es: "Las agencias no pueden descargar. Tú ves quién miró y cuándo." } },
+                { icon: EyeOff, t: { en: "View-only, and logged", es: "Solo para ver, y queda registrado" }, b: { en: "Agencies can't download. You see who looked and when.", es: "Las agencias no pueden descargar. Tú ves quién miró y cuándo." } },
               ].map((x) => (
                 <li key={x.t.en} className="flex gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
@@ -229,7 +229,7 @@ export function CaregiversHome({ openNear }: { openNear: number | null }) {
                 { en: "No sign-up fee", es: "Sin cuota de registro" },
                 { en: "No monthly fee", es: "Sin mensualidad" },
                 { en: "No cut of your pay, ever", es: "Nunca tomamos parte de tu pago" },
-                { en: "Credential vault and reminders included", es: "Bóveda de documentos y recordatorios incluidos" },
+                { en: "Credential vault and reminders included", es: "Tus documentos y recordatorios, incluidos" },
                 { en: "Unlimited shift offers", es: "Ofertas de turnos ilimitadas" },
               ].map((x) => (
                 <li key={x.en} className="flex items-center gap-3">
@@ -272,7 +272,7 @@ export function CaregiversHome({ openNear }: { openNear: number | null }) {
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-3xl border border-line bg-surface px-8 py-12 shadow-card sm:px-14 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t({ en: "Your next shift is closer than you think.", es: "Tu próximo turno está más cerca de lo que crees." })}</h2>
-            <p className="mt-2 text-muted">{t({ en: "Free profile · offers by text · English and Spanish", es: "Perfil gratis · ofertas por texto · inglés y español" })}</p>
+            <p className="mt-2 text-muted">{t({ en: "Free profile · offers by text · English and Spanish", es: "Perfil gratis · ofertas por mensaje de texto · inglés y español" })}</p>
           </div>
           <ButtonLink href="/caregivers/signup" size="lg">
             {t({ en: "Join free", es: "Únete gratis" })}

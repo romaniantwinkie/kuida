@@ -12,10 +12,10 @@ export async function getBilling(): Promise<BillingState> {
 }
 
 /** Owners only. Returns the URL to send the browser to next (Stripe Checkout, or settings in demo mode). */
-export async function subscribe(input: { plan: "search" | "pro" }): Promise<Result & { url?: string }> {
+export async function subscribe(input: { plan: "search" }): Promise<Result & { url?: string }> {
   const s = await requireAgency();
   if (s.agency.role !== "owner") return { ok: false, error: "Only the agency owner can change the plan." };
-  const p = z.object({ plan: z.enum(["search", "pro"]) }).safeParse(input);
+  const p = z.object({ plan: z.enum(["search"]) }).safeParse(input);
   if (!p.success) return { ok: false, error: "Pick a plan." };
   const r = await startSubscription(s.agency.id, s.user.id, p.data.plan);
   return r.ok ? { ok: true, url: r.url } : { ok: false, error: r.error };

@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { ToastProvider } from "@/components/ui/toast";
+import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { appearanceScript } from "@/lib/appearance-script";
 import { fontCss, fontHref } from "@/lib/fonts";
 import "./palettes.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Cercana — fill home-care shifts in minutes", template: "%s · Cercana" },
+  title: { default: "Cercana: cover home care call-outs, close by", template: "%s · Cercana" },
   description:
-    "Explainable caregiver matching and automated, bilingual shift outreach for licensed home care agencies and nurse registries across the US.",
+    "Licensed home care agencies see who can cover a shift, ranked with the reasons, and text the offer in English or Spanish. Caregivers join free.",
+  applicationName: "Cercana",
+  appleWebApp: { capable: true, title: "Cercana", statusBarStyle: "default" },
+  icons: { apple: "/pwa/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -31,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-bg font-sans text-ink antialiased">
         <ToastProvider>{children}</ToastProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );

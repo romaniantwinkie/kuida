@@ -63,7 +63,7 @@ export function CaregiverVault({ userId, docs, agencies, views }: { userId: stri
             <Lock className="size-4 text-brand" /> {t({ en: "My documents", es: "Mis documentos" })}
           </p>
           <p className="mt-1 text-sm text-muted">
-            {t({ en: `${uploaded} of ${DEFAULT_DOCUMENTS.length} usual documents uploaded · encrypted`, es: `${uploaded} de ${DEFAULT_DOCUMENTS.length} documentos de siempre subidos · cifrados` })}
+            {t({ en: `${uploaded} of ${DEFAULT_DOCUMENTS.length} usual documents uploaded · encrypted`, es: `${uploaded} de ${DEFAULT_DOCUMENTS.length} documentos habituales subidos · cifrados` })}
           </p>
         </div>
         <div className="h-2 w-20 shrink-0 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">

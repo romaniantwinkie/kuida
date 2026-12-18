@@ -13,7 +13,7 @@ export const BILLING_LIVE = Boolean(process.env.STRIPE_SECRET_KEY);
 
 /** Plans that can be bought online. Network is quoted by hand. */
 export type PaidPlan = Exclude<Plan["id"], "network">;
-const PRICE_ENV: Record<PaidPlan, string> = { search: "STRIPE_PRICE_SEARCH", pro: "STRIPE_PRICE_PRO" };
+const PRICE_ENV: Record<PaidPlan, string> = { search: "STRIPE_PRICE_SEARCH" };
 const priceFor = (plan: PaidPlan) => process.env[PRICE_ENV[plan]] ?? "";
 const planForPrice = (priceId: string | null): Plan["id"] | null =>
   (Object.keys(PRICE_ENV) as PaidPlan[]).find((p) => priceId && priceFor(p) === priceId) ?? null;
@@ -175,4 +175,4 @@ export async function applyStripeEvent(e: StripeEvent): Promise<void> {
   }
 }
 
-export const PLAN_NAMES = Object.fromEntries(PLANS.map((p) => [p.id, p.name])) as Record<Plan["id"], string>;
+export const PLAN_NAMES = Object.fromEntries(PLANS.map((p) => [p.id, p.name.en])) as Record<Plan["id"], string>;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState, useTransition } from "react";
-import { Bell, Camera, Eye, EyeOff, FileText, LogOut, MapPin, Pencil, ShieldCheck } from "lucide-react";
+import { Camera, Eye, EyeOff, FileText, LogOut, MapPin, Pencil, ShieldCheck } from "lucide-react";
 import { LangToggle } from "@/components/lang-toggle";
 import { Wordmark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -17,8 +17,11 @@ import { DAYS, DAYS_ES } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
 import { toProfilePhoto } from "@/lib/photo";
 import { cn } from "@/lib/cn";
+import { InstallApp } from "@/components/pwa/install-app";
 import { signOut } from "@/server/actions/auth";
+import { AppAlerts, forgetThisPhone } from "@/components/pwa/app-alerts";
 import { saveProfile, setVisible, type ProfileInput } from "@/server/actions/caregiver";
+import { TextOffersSwitch } from "./text-offers-switch";
 import type { CaregiverProfile } from "@/server/queries";
 import { ProfileFlipCard } from "@/components/profile-flip-card";
 
@@ -26,7 +29,25 @@ const chip = (on: boolean) =>
   cn("min-h-11 rounded-full border px-4 text-sm font-medium transition-colors", on ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface hover:bg-surface-2");
 
 /** Signed-in caregiver home: what agencies see, visibility, and profile editing. */
-export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, docCount }: { profile: CaregiverProfile; cardUrl: string; connections: React.ReactNode; vault: React.ReactNode; docCount: number }) {
+export function LiveCaregiverHome({
+  profile: p,
+  cardUrl,
+  connections,
+  vault,
+  docCount,
+  texting,
+  consent,
+  offers,
+}: {
+  profile: CaregiverProfile;
+  cardUrl: string;
+  connections: React.ReactNode;
+  vault: React.ReactNode;
+  docCount: number;
+  texting: React.ComponentProps<typeof TextOffersSwitch>["state"];
+  offers: React.ReactNode;
+  consent: { en: string; es: string };
+}) {
   const t = useT();
   const [lang] = useLang();
   const es = lang === "es";
@@ -47,7 +68,12 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
           <div className="flex items-center">
             <LangToggle compact />
             <ThemeToggle tooltipSide="left" />
-            <form action={signOut}>
+            <form
+              action={async () => {
+                await forgetThisPhone();
+                await signOut();
+              }}
+            >
               <IconButton label={t({ en: "Log out", es: "Salir" })} type="submit" tooltipSide="left">
                 <LogOut className="size-5" />
               </IconButton>
@@ -59,6 +85,14 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
           <h1 className="pt-2 text-3xl font-semibold tracking-tight">
             {t({ en: "Hi", es: "Hola" })}, {p.firstName}
           </h1>
+
+          <InstallApp />
+
+          {/* Offers: take or pass right here */}
+          {offers}
+
+          {/* Agencies asking to connect */}
+          {connections}
 
           {/* Visibility */}
           <section className={cn("rounded-3xl border p-5", p.visible ? "border-brand/30 bg-brand-soft/60" : "border-line bg-surface")}>
@@ -72,7 +106,7 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
                   {p.visible
                     ? p.nearbyAgencies > 0
                       ? t({ en: `${p.nearbyAgencies} verified agencies within ${p.radiusMiles} mi.`, es: `${p.nearbyAgencies} agencias verificadas a ${p.radiusMiles} mi o menos.` })
-                      : t({ en: `No verified agencies within ${p.radiusMiles} mi yet. We'll email you when one joins.`, es: `Aún no hay agencias verificadas a ${p.radiusMiles} mi. Te avisamos por correo cuando se una una.` })
+                      : t({ en: `No verified agencies within ${p.radiusMiles} mi yet. We'll email you when one joins.`, es: `Aún no hay agencias verificadas a ${p.radiusMiles} mi. Te avisamos por correo cuando alguna se una.` })
                     : t({ en: "No agency can find you or send you shifts.", es: "Ninguna agencia te encuentra ni te envía turnos." })}
                 </p>
               </div>
@@ -91,6 +125,12 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
               {p.visible ? t({ en: "Hide my profile", es: "Ocultar mi perfil" }) : t({ en: "Show my profile to nearby agencies", es: "Mostrar mi perfil a agencias cercanas" })}
             </Button>
           </section>
+
+          {/* Shift offers by text */}
+          <TextOffersSwitch state={texting} consent={consent} onEditProfile={() => setEditing(true)} />
+
+          {/* Offer alerts on this phone */}
+          <AppAlerts />
 
           {/* What agencies see */}
           <section className="rounded-3xl border border-line bg-surface p-5">
@@ -138,9 +178,6 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
             </p>
           </section>
 
-          {/* Agencies asking to connect */}
-          {connections}
-
           {/* Documents */}
           {vault}
 
@@ -160,24 +197,10 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
                 languages: p.languages.map((l) => (es ? LANGUAGE_ES[l] ?? l : l)),
                 area: `${p.city ?? p.zip} · ${p.radiusMiles} mi`,
                 availability: `${days} · ${slots || t({ en: "times not set", es: "sin horario" })}`,
-                docs: [{ name: t({ en: `${docCount} documents in your vault`, es: `${docCount} documentos en tu bóveda` }), ok: docCount > 0, note: t({ en: "private", es: "privados" }) }],
+                docs: [{ name: t({ en: `${docCount} documents in your vault`, es: `${docCount} documentos guardados` }), ok: docCount > 0, note: t({ en: "private", es: "privados" }) }],
                 qrText: cardUrl,
               }}
             />
-          </section>
-
-          {/* Offers */}
-          <section className="rounded-3xl border border-line bg-surface p-5">
-            <div className="flex items-center gap-3">
-              <Bell className="size-5 text-muted" />
-              <p className="font-semibold">{t({ en: "Shift offers", es: "Ofertas de turnos" })}</p>
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              {t({
-                en: "No offers yet. When an agency near you has a shift that fits your days and role, it shows up here with the pay and distance.",
-                es: "Aún no hay ofertas. Cuando una agencia cerca tenga un turno para tus días y rol, aparece aquí con el pago y la distancia.",
-              })}
-            </p>
           </section>
 
         </main>
@@ -283,7 +306,8 @@ function ProfileForm({ profile: p, es, onClose }: { profile: CaregiverProfile; e
           inputMode="tel"
           value={v.mobile ?? ""}
           onValue={(x) => set({ mobile: x })}
-          hint={t({ en: "For text offers, coming soon. Agencies never see it.", es: "Para ofertas por texto, muy pronto. Las agencias no lo ven." })}
+          serverError={fe("mobile")}
+          hint={t({ en: "For shift offers by text. If you change it, turn texts on again for the new number. Agencies never see it.", es: "Para ofertas por texto. Si lo cambias, vuelve a activar los textos para el número nuevo. Las agencias no lo ven." })}
           autoComplete="tel"
         />
         <fieldset>

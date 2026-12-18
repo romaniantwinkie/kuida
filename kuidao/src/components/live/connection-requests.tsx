@@ -50,7 +50,7 @@ export function ConnectionRequests({ items }: { items: CaregiverConnection[] }) 
             </p>
             <p className="mt-1 text-sm text-muted">
               {c.shift
-                ? t({ en: `Wants to connect about: ${c.shift}`, es: `Quiere conectar por: ${c.shift}` })
+                ? t({ en: `Wants to connect about: ${c.shift}`, es: `Quiere conectar contigo por este turno: ${c.shift}` })
                 : t({ en: "Wants to connect with you.", es: "Quiere conectar contigo." })}
             </p>
             <p className="mt-1 text-xs text-muted">
