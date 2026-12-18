@@ -11,10 +11,12 @@ import { LiveShiftsTable } from "@/components/live/shifts-table";
 import { getSession } from "@/server/auth";
 import { agencyDetails, listShifts } from "@/server/queries";
 import { serverT } from "@/lib/lang-server";
+import { demoLevel, demoShiftLabel, demoText } from "@/lib/demo-es";
+import { langLabel } from "@/lib/catalog";
 
 export const metadata = { title: "Shifts" };
 
-const STATUS = { open: { label: "Open", tone: "accent" }, outreach: { label: "Outreach", tone: "info" }, filled: { label: "Filled", tone: "ok" } } as const;
+const STATUS = { open: { label: { en: "Open", es: "Abierto" }, tone: "accent" }, outreach: { label: { en: "Offers out", es: "Ofertas enviadas" }, tone: "info" }, filled: { label: { en: "Filled", es: "Cubierto" }, tone: "ok" } } as const;
 
 export default async function ShiftsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const s = await getSession();
@@ -32,16 +34,18 @@ export default async function ShiftsPage({ searchParams }: { searchParams: Promi
   );
 }
 
-function DemoShifts() {
+async function DemoShifts() {
+  const t = await serverT();
+  const lang = t.lang;
   return (
     <>
       <PageHead
-        eyebrow="Schedule"
-        title="Shifts"
-        sub="Every open visit gets a ranked list of caregivers. Open one to start outreach."
+        eyebrow={t({ en: "Schedule", es: "Agenda" })}
+        title={t({ en: "Shifts", es: "Turnos" })}
+        sub={t({ en: "Every open visit gets a ranked list of caregivers. Open one to send offers.", es: "Cada visita abierta tiene una lista ordenada de cuidadores. Abra una para enviar ofertas." })}
         action={
           <ButtonLink href="/app/search">
-            <Sparkles className="size-4" /> New shift
+            <Sparkles className="size-4" /> {t({ en: "New shift", es: "Nuevo turno" })}
           </ButtonLink>
         }
       />
@@ -50,13 +54,13 @@ function DemoShifts() {
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-line bg-surface-2/60 text-left text-xs text-muted">
               <tr>
-                <th className="px-5 py-3 font-semibold">Shift</th>
-                <th className="px-3 py-3 font-semibold">When</th>
-                <th className="px-3 py-3 font-semibold">Role</th>
-                <th className="px-3 py-3 font-semibold">Reason</th>
-                <th className="px-3 py-3 font-semibold">Status</th>
-                <th className="px-3 py-3 font-semibold">Fill chance</th>
-                <th className="px-3 py-3 font-semibold">Best match</th>
+                <th className="px-5 py-3 font-semibold">{t({ en: "Shift", es: "Turno" })}</th>
+                <th className="px-3 py-3 font-semibold">{t({ en: "When", es: "Cuándo" })}</th>
+                <th className="px-3 py-3 font-semibold">{t({ en: "Role", es: "Rol" })}</th>
+                <th className="px-3 py-3 font-semibold">{t({ en: "Reason", es: "Motivo" })}</th>
+                <th className="px-3 py-3 font-semibold">{t({ en: "Fill chance", es: "Probabilidad" })}</th>
+                <th className="px-3 py-3 font-semibold">{t({ en: "Status", es: "Estado" })}</th>
+                <th className="px-3 py-3 font-semibold">{t({ en: "Best match", es: "Mejor opción" })}</th>
                 <th className="px-3 py-3" />
               </tr>
             </thead>
@@ -74,21 +78,21 @@ function DemoShifts() {
                       </Link>
                       <p className="text-xs text-muted">{c.area}</p>
                     </td>
-                    <td className="px-3 py-3 tabular-nums">{shiftLabel(s)}</td>
+                    <td className="px-3 py-3 tabular-nums">{demoShiftLabel(s, lang)}</td>
                     <td className="px-3 py-3">
                       {s.role}
-                      {s.language && <span className="text-muted"> · {s.language}</span>}
+                      {s.language && <span className="text-muted"> · {langLabel(s.language, lang)}</span>}
                     </td>
-                    <td className="px-3 py-3 text-muted">{s.reason}</td>
+                    <td className="px-3 py-3 text-muted">{demoText(s.reason, lang)}</td>
                     <td className="px-3 py-3">
                       {s.status === "filled" ? (
-                        <span className="text-muted">Filled</span>
+                        <span className="text-muted">{t({ en: "Filled", es: "Cubierto" })}</span>
                       ) : (
                         (() => {
                           const f = fillChance(s);
                           return (
                             <span>
-                              <b className={f.level === "High" ? "text-ok" : f.level === "Medium" ? "text-warn" : "text-danger"}>{f.level}</b>{" "}
+                              <b className={f.level === "High" ? "text-ok" : f.level === "Medium" ? "text-warn" : "text-danger"}>{demoLevel(f.level, lang)}</b>{" "}
                               <span className="text-muted">{f.pct}%</span>
                             </span>
                           );
@@ -97,7 +101,7 @@ function DemoShifts() {
                     </td>
                     <td className="px-3 py-3">
                       <Badge tone={st.tone} dot>
-                        {st.label}
+                        {t(st.label)}
                       </Badge>
                     </td>
                     <td className="px-3 py-3">
@@ -106,15 +110,15 @@ function DemoShifts() {
                           <ScoreRing score={top.score} size={32} />
                           <span>
                             {top.caregiver.firstName} {top.caregiver.lastInitial}.
-                            <span className="block text-xs text-muted">{eligible.length} eligible</span>
+                            <span className="block text-xs text-muted">{t({ en: `${eligible.length} eligible`, es: `${eligible.length} elegibles` })}</span>
                           </span>
                         </span>
                       ) : (
-                        <Badge tone="danger">No eligible</Badge>
+                        <Badge tone="danger">{t({ en: "None eligible", es: "Ninguno elegible" })}</Badge>
                       )}
                     </td>
                     <td className="px-3 py-3 text-right">
-                      <Link href={`/app/shifts/${s.id}`} className="inline-grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label={`Open ${c.alias}`}>
+                      <Link href={`/app/shifts/${s.id}`} className="inline-grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label={t({ en: `Open ${c.alias}`, es: `Abrir ${c.alias}` })}>
                         <ArrowRight className="size-4" />
                       </Link>
                     </td>

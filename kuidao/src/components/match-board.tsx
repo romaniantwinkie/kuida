@@ -21,20 +21,22 @@ import { Badge, type Tone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ScoreRing } from "@/components/ui/score-ring";
-import { clientById, DAYS, fmtHour, type Client, type Shift } from "@/lib/data";
+import { clientById, fmtHour, type Client, type Shift } from "@/lib/data";
+import { DAYS_ES, demoFactor, demoLang, demoRole, demoText } from "@/lib/demo-es";
+import { useLang } from "@/lib/i18n";
 import type { Match } from "@/lib/match";
 import { cn } from "@/lib/cn";
 
 type Status = "idle" | "sent" | "viewed" | "declined" | "noreply" | "interested" | "connected";
 
-const STATUS: Record<Status, { label: string; tone: Tone }> = {
-  idle: { label: "Ready", tone: "muted" },
-  sent: { label: "Offer sent", tone: "info" },
-  viewed: { label: "Viewed", tone: "warn" },
-  declined: { label: "Declined", tone: "danger" },
-  noreply: { label: "No reply", tone: "muted" },
-  interested: { label: "Interested", tone: "ok" },
-  connected: { label: "Connected", tone: "brand" },
+const STATUS: Record<Status, { label: { en: string; es: string }; tone: Tone }> = {
+  idle: { label: { en: "Ready", es: "Por enviar" }, tone: "muted" },
+  sent: { label: { en: "Offer sent", es: "Oferta enviada" }, tone: "info" },
+  viewed: { label: { en: "Viewed", es: "Vista" }, tone: "warn" },
+  declined: { label: { en: "Declined", es: "No aceptó" }, tone: "danger" },
+  noreply: { label: { en: "No reply", es: "Sin respuesta" }, tone: "muted" },
+  interested: { label: { en: "Interested", es: "Con interés" }, tone: "ok" },
+  connected: { label: { en: "Connected", es: "En contacto" }, tone: "brand" },
 };
 
 type Event = { at: number; text: string; tone: Tone; icon: "send" | "eye" | "x" | "check" | "clock" | "shield" };
@@ -71,6 +73,8 @@ export function MatchBoard({
   compact?: boolean;
 }) {
   const client = clientProp ?? clientById(shift.clientId);
+  const [lang] = useLang();
+  const t = (c: { en: string; es: string }) => c[lang];
   const [selected, setSelected] = useState<string | null>(eligible[0]?.caregiver.id ?? null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [waveSize, setWaveSize] = useState(3);
@@ -98,7 +102,7 @@ export function MatchBoard({
 
   function connect(m: Match) {
     setStatuses((prev) => ({ ...prev, [m.caregiver.id]: "connected" }));
-    setEvents((prev) => [{ at: prev[0]?.at ?? 0, text: `Connected with ${m.caregiver.firstName} ${m.caregiver.lastInitial}. · message thread opened`, tone: "brand", icon: "check" }, ...prev]);
+    setEvents((prev) => [{ at: prev[0]?.at ?? 0, text: t({ en: `Connected with ${m.caregiver.firstName} ${m.caregiver.lastInitial}. · message thread opened`, es: `En contacto con ${m.caregiver.firstName} ${m.caregiver.lastInitial}. · conversación abierta` }), tone: "brand", icon: "check" }, ...prev]);
   }
 
   function start() {
@@ -114,7 +118,7 @@ export function MatchBoard({
       const wave = queue.slice(w * waveSize, (w + 1) * waveSize);
       const names = wave.map((m) => m.caregiver.firstName).join(", ");
       push(step, {
-        text: `Texts → ${names} · Spanish/English`,
+        text: t({ en: `Texts → ${names} · Spanish/English`, es: `Mensajes → ${names} · español/inglés` }),
         tone: "info",
         icon: "send",
       });
@@ -132,31 +136,31 @@ export function MatchBoard({
           const id = m.caregiver.id;
           set(step, id, "interested");
           at(step, () => setInterested((prev) => [...prev, id]));
-          push(step, { text: `${m.caregiver.firstName} ${m.caregiver.lastInitial}. is interested (score ${m.score})`, tone: "ok", icon: "check" });
+          push(step, { text: t({ en: `${m.caregiver.firstName} ${m.caregiver.lastInitial}. is interested (score ${m.score})`, es: `A ${m.caregiver.firstName} ${m.caregiver.lastInitial}. le interesa (puntaje ${m.score})` }), tone: "ok", icon: "check" });
           continue;
         }
         set(step, m.caregiver.id, out);
         push(step, {
           text:
             out === "declined"
-              ? `${m.caregiver.firstName} declined — “ya tengo turno”`
-              : `${m.caregiver.firstName}: no reply in 10 min`,
+              ? t({ en: `${m.caregiver.firstName} declined: “ya tengo turno”`, es: `${m.caregiver.firstName} no aceptó: “ya tengo turno”` })
+              : t({ en: `${m.caregiver.firstName}: no reply in 10 min`, es: `${m.caregiver.firstName}: sin respuesta en 10 min` }),
           tone: out === "declined" ? "danger" : "muted",
           icon: out === "declined" ? "x" : "clock",
         });
       }
       if (yes.length < INTERESTED_GOAL && (w + 1) * waveSize < queue.length) {
         step += 0.6;
-        push(step, { text: `${yes.length} replied so far, texting the next few`, tone: "warn", icon: "clock" });
+        push(step, { text: t({ en: `${yes.length} replied so far, texting the next few`, es: `${yes.length} con respuesta hasta ahora, escribiendo a los siguientes` }), tone: "warn", icon: "clock" });
         step += 0.6;
       }
     }
 
     step += 1;
     if (yes.length) {
-      push(step, { text: `${yes.length} interested · credentials checked · pick who to talk to`, tone: "brand", icon: "shield" });
+      push(step, { text: t({ en: `${yes.length} interested · credentials checked · pick who to talk to`, es: `${yes.length} con interés · credenciales verificadas · elija con quién hablar` }), tone: "brand", icon: "shield" });
     } else {
-      push(step, { text: "No one interested yet — widen the area or raise the pay", tone: "danger", icon: "x" });
+      push(step, { text: t({ en: "No one interested yet. Widen the area or raise the pay.", es: "Nadie con interés todavía. Amplíe la zona o suba el pago." }), tone: "danger", icon: "x" });
     }
     at(step, () => {
       setRunning(false);
@@ -182,10 +186,10 @@ export function MatchBoard({
         <CardHeader
           title={
             <span className="flex items-center gap-2">
-              Ranked matches <Badge tone="brand">{eligible.length} eligible</Badge>
+              {t({ en: "Ranked matches", es: "Coincidencias por puntaje" })} <Badge tone="brand">{eligible.length} {t({ en: "eligible", es: "elegibles" })}</Badge>
             </span>
           }
-          subtitle="Score = availability 30 · distance 20 · language 15 · skills 15 · continuity 10 · responsiveness 10"
+          subtitle={t({ en: "Score = availability 30 · distance 20 · language 15 · skills 15 · continuity 10 · responsiveness 10", es: "Puntaje = disponibilidad 30 · distancia 20 · idioma 15 · habilidades 15 · continuidad 10 · respuesta 10" })}
         />
         <ul className="divide-y divide-line">
           {eligible.map((m, idx) => {
@@ -208,28 +212,28 @@ export function MatchBoard({
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <CaregiverLink caregiver={m.caregiver} />
                       <span className="text-xs text-muted">
-                        {m.caregiver.role} · {m.miles} mi · {m.caregiver.languages.join("/")}
+                        {demoRole(m.caregiver.role, lang)} · {m.miles} mi · {m.caregiver.languages.map((l) => demoLang(l, lang)).join("/")}
                       </span>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-2">
                       {m.flags.map((f) => (
                         <Badge key={f.label} tone={f.tone}>
                           {f.tone !== "info" && <AlertTriangle className="size-3" />}
-                          {f.label}
+                          {demoText(f.label, lang)}
                         </Badge>
                       ))}
-                      {(m.caregiver.history[shift.clientId] ?? 0) > 0 && <span className="text-xs text-muted">Knows {client.alias}</span>}
+                      {(m.caregiver.history[shift.clientId] ?? 0) > 0 && <span className="text-xs text-muted">{t({ en: "Knows", es: "Conoce a" })} {client.alias}</span>}
                     </div>
                   </div>
                   <Badge tone={STATUS[st].tone} dot={st !== "idle"} className={cn(st === "idle" && "hidden sm:inline-flex")}>
-                    {STATUS[st].label}
+                    {t(STATUS[st].label)}
                   </Badge>
                   <button
                     type="button"
                     onClick={() => setExpanded(open ? null : m.caregiver.id)}
                     className="inline-grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
                     aria-expanded={open}
-                    aria-label={`Why ${m.caregiver.firstName} scored ${m.score}`}
+                    aria-label={t({ en: `Why ${m.caregiver.firstName} scored ${m.score}`, es: `Por qué ${m.caregiver.firstName} obtuvo ${m.score}` })}
                   >
                     <ChevronDown className={cn("size-4 transition", open && "rotate-180")} />
                   </button>
@@ -239,7 +243,7 @@ export function MatchBoard({
                     {m.factors.map((f) => (
                       <div key={f.key}>
                         <div className="flex justify-between text-xs">
-                          <span className="font-medium">{f.label}</span>
+                          <span className="font-medium">{demoFactor(f.key, f.label, lang)}</span>
                           <span className="tabular-nums text-muted">
                             {f.points}/{f.max}
                           </span>
@@ -247,7 +251,7 @@ export function MatchBoard({
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
                           <div className="h-full rounded-full bg-brand" style={{ width: `${(f.points / f.max) * 100}%` }} />
                         </div>
-                        <p className="mt-1 text-xs text-muted">{f.detail}</p>
+                        <p className="mt-1 text-xs text-muted">{demoText(f.detail, lang)}</p>
                       </div>
                     ))}
                   </div>
@@ -260,7 +264,7 @@ export function MatchBoard({
           <div className="border-t border-line px-5 py-3">
             <button type="button" onClick={() => setShowBlocked((v) => !v)} className="flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-ink">
               <CircleSlash className="size-3.5" />
-              {blocked.length} screened out by hard rules
+              {blocked.length} {t({ en: "screened out by hard rules", es: "descartados por reglas obligatorias" })}
               <ChevronDown className={cn("size-3.5 transition", showBlocked && "rotate-180")} />
             </button>
             {showBlocked && (
@@ -272,7 +276,7 @@ export function MatchBoard({
                     </span>
                     {m.blockers.map((b) => (
                       <Badge key={b} tone="danger">
-                        {b}
+                        {demoText(b, lang)}
                       </Badge>
                     ))}
                   </li>
@@ -291,19 +295,19 @@ export function MatchBoard({
                 client={{ x: client.x, y: client.y, label: `${client.alias} · ${client.area}` }}
                 pins={pins}
                 selectedId={selected}
-                title={`${client.alias} · ${client.area} — ${eligible.length} eligible caregivers`}
+                title={t({ en: `${client.alias} · ${client.area}: ${eligible.length} eligible caregivers`, es: `${client.alias} · ${client.area}: ${eligible.length} cuidadores elegibles` })}
                 footer={
                   <span className="flex flex-wrap gap-x-4 gap-y-1">
                     <span className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-accent" /> Client (approx.)
+                      <span className="size-2 rounded-full bg-accent" /> {t({ en: "Client (approx.)", es: "Cliente (aprox.)" })}
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-brand" /> Eligible caregiver
+                      <span className="size-2 rounded-full bg-brand" /> {t({ en: "Eligible caregiver", es: "Cuidador elegible" })}
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-ok" /> Interested
+                      <span className="size-2 rounded-full bg-ok" /> {t({ en: "Interested", es: "Con interés" })}
                     </span>
-                    <span>Esc to close</span>
+                    <span>{t({ en: "Esc to close", es: "Esc para cerrar" })}</span>
                   </span>
                 }
               />
@@ -312,7 +316,7 @@ export function MatchBoard({
               <span className="flex items-center gap-2">
                 <span className="size-2 rounded-full bg-accent" /> {client.alias} · {client.area}
               </span>
-              <span>Cercana never has the address; you share it after you hire</span>
+              <span>{t({ en: "Cercana never has the address; you share it after you hire", es: "Cercana nunca tiene la dirección; usted la comparte después de contratar" })}</span>
             </div>
           </Card>
         )}
@@ -321,15 +325,15 @@ export function MatchBoard({
           <CardHeader
             title={
               <span className="flex items-center gap-2">
-                Outreach
+                {t({ en: "Outreach", es: "Contacto" })}
                 {running && (
                   <span className="inline-flex items-center gap-2 text-xs font-medium text-accent">
-                    <span className="size-2 rounded-full bg-accent" /> Live
+                    <span className="size-2 rounded-full bg-accent" /> {t({ en: "Live", es: "En vivo" })}
                   </span>
                 )}
               </span>
             }
-            subtitle="Sample run with demo caregivers. In your office, you pick who gets the offer and the first to say yes takes the shift."
+            subtitle={t({ en: "Sample run with demo caregivers. In your office, you pick who gets the offer and the first to say yes takes the shift.", es: "Ejemplo con cuidadores de muestra. En su oficina, usted elige quién recibe la oferta y el primero que acepta se queda con el turno." })}
             action={
               events.length > 0 && (
                 <span className="rounded-full bg-surface-2 px-3 py-1 font-mono text-xs tabular-nums">{simClock(lastStep)}</span>
@@ -340,7 +344,9 @@ export function MatchBoard({
             {interestedMatches.length > 0 ? (
               <div className="animate-fade-up rounded-xl bg-ok/10 p-3">
                 <p className="px-1 text-sm font-semibold">
-                  {interestedMatches.length} interested{done ? ` in ${simClock(lastStep)}` : " so far"} · pick who to talk to
+                  {lang === "es"
+                    ? `${interestedMatches.length} con interés${done ? ` en ${simClock(lastStep)}` : " hasta ahora"} · elija con quién hablar`
+                    : `${interestedMatches.length} interested${done ? ` in ${simClock(lastStep)}` : " so far"} · pick who to talk to`}
                 </p>
                 <ul className="mt-2 space-y-2">
                   {interestedMatches.map((m) => {
@@ -352,27 +358,27 @@ export function MatchBoard({
                             {m.caregiver.firstName} {m.caregiver.lastInitial}.
                           </span>
                         </CaregiverLink>
-                        <span className="flex-1 text-xs text-muted">score {m.score}</span>
+                        <span className="flex-1 text-xs text-muted">{t({ en: "score", es: "puntaje" })} {m.score}</span>
                         {isConnected ? (
                           <a href={`/app/messages?with=${m.caregiver.id}`} className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand hover:bg-brand-soft">
-                            <MessageSquareText className="size-4" /> Message
+                            <MessageSquareText className="size-4" /> {t({ en: "Message", es: "Mensaje" })}
                           </a>
                         ) : (
                           <Button size="sm" onClick={() => connect(m)}>
-                            Connect
+                            {t({ en: "Connect", es: "Conectar" })}
                           </Button>
                         )}
                       </li>
                     );
                   })}
                 </ul>
-                <p className="mt-2 px-1 text-xs text-muted">You hire and schedule in your own system. Cercana never sees the client&apos;s address.</p>
+                <p className="mt-2 px-1 text-xs text-muted">{t({ en: "You hire and schedule in your own system. Cercana never sees the client's address.", es: "Usted contrata y programa en su propio sistema. Cercana nunca ve la dirección del cliente." })}</p>
               </div>
             ) : (
               <>
                 <div className="text-sm">
                   <label className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-line px-4">
-                    Texts at a time
+                    {t({ en: "Texts at a time", es: "Mensajes a la vez" })}
                     <select value={waveSize} onChange={(e) => setWaveSize(Number(e.target.value))} disabled={running} className="min-h-11 bg-transparent font-semibold">
                       <option value={1}>1</option>
                       <option value={3}>3</option>
@@ -382,10 +388,10 @@ export function MatchBoard({
                 </div>
                 <div className="rounded-xl border border-dashed border-line bg-surface-2/60 p-3">
                   <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                    <MessageSquareText className="size-3.5" /> Offer preview (ES)
+                    <MessageSquareText className="size-3.5" /> {t({ en: "Offer preview (ES)", es: "Vista previa de la oferta" })}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed">
-                    Cercana: Turno {shift.role} en {client.area}, {DAYS[shift.day].toLowerCase()} {fmtHour(shift.start)}–{fmtHour(shift.end)}, ${shift.pay[0]}–{shift.pay[1]}/h. Responde <b>1</b> si te interesa o <b>2</b> si no.
+                    Cercana: Turno {demoRole(shift.role, "es")} en {client.area}, {DAYS_ES[shift.day].toLowerCase()} {fmtHour(shift.start)}–{fmtHour(shift.end)}, ${shift.pay[0]}–{shift.pay[1]}/h. Responde <b>1</b> si te interesa o <b>2</b> si no.
                   </p>
                 </div>
               </>
@@ -394,12 +400,12 @@ export function MatchBoard({
             <div className="flex gap-2">
               {!running && !done && events.length === 0 && (
                 <Button onClick={start} className="flex-1" disabled={queue.length === 0}>
-                  <Play className="size-4" /> Run the sample ({Math.min(waveSize, queue.length)} first)
+                  <Play className="size-4" /> {lang === "es" ? `Iniciar el ejemplo (primeros ${Math.min(waveSize, queue.length)})` : `Run the sample (${Math.min(waveSize, queue.length)} first)`}
                 </Button>
               )}
               {(running || events.length > 0) && (
                 <Button variant="secondary" onClick={reset} className="flex-1">
-                  <RotateCcw className="size-4" /> {running ? "Stop outreach" : "Replay outreach"}
+                  <RotateCcw className="size-4" /> {running ? t({ en: "Stop outreach", es: "Detener el contacto" }) : t({ en: "Replay outreach", es: "Repetir el contacto" })}
                 </Button>
               )}
             </div>

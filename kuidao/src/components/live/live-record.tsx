@@ -26,8 +26,8 @@ const PAGE = 50;
 export async function LiveRecord({ agencyId, timeZone, kind, before }: { agencyId: string; timeZone: string; kind?: string; before?: string }) {
   const k = KINDS.some((x) => x.id === kind && x.id !== "all") ? (kind as ComplianceKind) : undefined;
   const b = before ? new Date(before) : undefined;
-  const rows = await complianceLog(agencyId, { kind: k, before: b && !Number.isNaN(b.getTime()) ? b : undefined, limit: PAGE });
   const t = await serverT();
+  const rows = await complianceLog(agencyId, { kind: k, before: b && !Number.isNaN(b.getTime()) ? b : undefined, limit: PAGE, lang: t.lang });
   const when = (d: Date) => new Date(d).toLocaleString(t.lang === "es" ? "es-US" : "en-US", { timeZone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const href = (over: { kind?: string; before?: string }) => {
     const q = new URLSearchParams();

@@ -5,9 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { useRegion } from "@/lib/appearance";
 import { REGIONS, regionById } from "@/lib/regions";
 import { cn } from "@/lib/cn";
+import { useLang } from "@/lib/i18n";
 
 /** Demo office switcher: the same agency, offices in metros nationwide. */
 export function OfficeSwitcher({ className }: { className?: string }) {
+  const [lang] = useLang();
+  const es = lang === "es";
   const [region, setRegion] = useRegion();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -37,14 +40,14 @@ export function OfficeSwitcher({ className }: { className?: string }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">Mangrove Lane Home Care</span>
           <span className="block truncate text-xs text-muted">
-            {r.city}, {r.state} office · Pro
+            {es ? `Oficina de ${r.city}, ${r.state} · Pro` : `${r.city}, ${r.state} office · Pro`}
           </span>
         </span>
         <ChevronsUpDown className="size-4 text-muted" />
       </button>
       {open && (
         <div role="menu" className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 animate-fade-up overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-lift">
-          <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Demo offices</p>
+          <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{es ? "Oficinas de muestra" : "Demo offices"}</p>
           {REGIONS.map((o) => (
             <button
               key={o.id}
@@ -63,7 +66,7 @@ export function OfficeSwitcher({ className }: { className?: string }) {
               {o.id === region && <Check className="size-4 text-brand" />}
             </button>
           ))}
-          <p className="px-3 pb-1 pt-2 text-xs text-muted">Live maps re-center on the office.</p>
+          <p className="px-3 pb-1 pt-2 text-xs text-muted">{es ? "Los mapas se centran en la oficina." : "Live maps re-center on the office."}</p>
         </div>
       )}
     </div>

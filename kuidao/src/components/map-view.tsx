@@ -9,6 +9,9 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useFocusTrap, useOverlay } from "@/components/ui/use-focus-trap";
 import { MAP_STYLES, useMapStyle, type MapStyleId } from "@/lib/appearance";
 import { cn } from "@/lib/cn";
+import { useLang } from "@/lib/i18n";
+
+const STYLE_ES: Record<string, string> = { aerial: "Foto aérea", live: "Calles", drive: "Tiempo en auto" };
 
 const LiveMap = dynamic(() => import("@/components/live-map").then((m) => m.LiveMap), {
   ssr: false,
@@ -29,14 +32,15 @@ export function MapByStyle({ style, fit, ...p }: Props & { style: MapStyleId; fi
 }
 
 function StyleSelect({ style, setStyle }: { style: MapStyleId; setStyle: (s: MapStyleId) => void }) {
+  const [lang] = useLang();
   return (
     <label className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-3 pr-2 text-sm font-medium shadow-card">
       <Layers className="size-4 text-muted" aria-hidden="true" />
-      <span className="sr-only">Map style</span>
+      <span className="sr-only">{lang === "es" ? "Estilo del mapa" : "Map style"}</span>
       <select value={style} onChange={(e) => setStyle(e.target.value as MapStyleId)} className="min-h-11 cursor-pointer rounded-full bg-transparent pr-1">
         {MAP_STYLES.map((m) => (
           <option key={m.id} value={m.id}>
-            {m.name}
+            {lang === "es" ? STYLE_ES[m.id] : m.name}
           </option>
         ))}
       </select>
@@ -54,6 +58,7 @@ export function MapView({
   ...p
 }: Props & { switcher?: boolean; expandable?: boolean; title?: string; footer?: React.ReactNode }) {
   const [style, setStyle] = useMapStyle();
+  const [lang] = useLang();
   const [expanded, setExpanded] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setExpanded(false), []);
@@ -67,7 +72,7 @@ export function MapView({
       <div className="absolute right-2 top-2 z-[500] flex items-center gap-2">
         {switcher && <StyleSelect style={style} setStyle={setStyle} />}
         {expandable && (
-          <IconButton label="Expand map" onClick={() => setExpanded(true)} tooltipSide="left" className="border border-line bg-surface text-ink shadow-card">
+          <IconButton label={lang === "es" ? "Ampliar mapa" : "Expand map"} onClick={() => setExpanded(true)} tooltipSide="left" className="border border-line bg-surface text-ink shadow-card">
             <Maximize2 className="size-4" />
           </IconButton>
         )}
@@ -81,7 +86,7 @@ export function MapView({
                 <p className="truncate text-sm font-semibold">{title}</p>
                 <div className="flex items-center gap-2">
                   <StyleSelect style={style} setStyle={setStyle} />
-                  <IconButton label="Close map" onClick={close} tooltipSide="left" data-autofocus>
+                  <IconButton label={lang === "es" ? "Cerrar mapa" : "Close map"} onClick={close} tooltipSide="left" data-autofocus>
                     <X className="size-5" />
                   </IconButton>
                 </div>
