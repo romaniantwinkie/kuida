@@ -7,11 +7,12 @@
 //   docker compose exec app node scripts/admin.mjs history owner@agency.com
 //   docker compose exec app node scripts/admin.mjs make-admin you@example.com
 //   docker compose exec app node scripts/admin.mjs code someone@example.com   (prints a 10-minute sign-in code, for demo accounts)
+//   node scripts/admin.mjs vapid   (prints a new key pair for app alerts; put it in the env file once and keep it)
 // A check records what the state's licensing site shows (outcomes: verified, not_found, mismatch,
 // expired, revoked) and sets the office's status from it. Look the license up first on
 // https://quality.healthfinder.fl.gov for Florida offices.
 import postgres from "postgres";
-import { createHash, randomInt } from "node:crypto";
+import { createHash, generateKeyPairSync, randomInt } from "node:crypto";
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
@@ -55,6 +56,12 @@ try {
       select to_char(checked_at, 'YYYY-MM-DD HH24:MI') as at, outcome, license_type, license_number, to_char(expires_on, 'YYYY-MM-DD') as expires,
              source, coalesce(checked_by_label, '') as by, coalesce(note, '') as note
       from license_checks where agency_id = ${a.id} order by checked_at desc`);
+  } else if (cmd === "vapid") {
+    // Changing these later turns off alerts on every phone until each opens the app again, so make them once.
+    const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    const pub = publicKey.export({ format: "jwk" });
+    const raw = Buffer.concat([Buffer.from([4]), Buffer.from(pub.x, "base64url"), Buffer.from(pub.y, "base64url")]);
+    console.log(`VAPID_PUBLIC_KEY=${raw.toString("base64url")}\nVAPID_PRIVATE_KEY=${privateKey.export({ format: "jwk" }).d}`);
   } else if (cmd === "code" && email) {
     // Same as the emailed sign-in code, printed here instead. Only someone with a shell on the server can run it.
     const [u] = await sql`select id from users where email = ${email.toLowerCase()}`;
@@ -70,7 +77,7 @@ try {
     console.log(`${email} can sign in as an admin`);
   } else {
     console.log("Usage: node scripts/admin.mjs list | check <owner email> <outcome> [--expires YYYY-MM-DD] [--type T] [--number N] [--name N] [--note N]\n" +
-      "       | approve <owner email> --expires YYYY-MM-DD | suspend <owner email> [--note N] | history <owner email> | make-admin <email> | code <email>");
+      "       | approve <owner email> --expires YYYY-MM-DD | suspend <owner email> [--note N] | history <owner email> | make-admin <email> | code <email> | vapid");
   }
 } catch (e) {
   console.error(e.message);

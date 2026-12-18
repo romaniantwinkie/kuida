@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AGENCY_TYPES, LANGUAGES, ROLES, SLOTS } from "@/lib/catalog";
 import { PLANS } from "@/lib/product";
-import { endSession, sendLoginCode, verifyLoginCode } from "../auth";
+import { emailForPhone, endSession, sendLoginCode, sendPhoneCode, verifyLoginCode } from "../auth";
 import { sql } from "../db";
 import { stateTimezone, zipInfo } from "../geo";
 import { optInFromWeb } from "../offers";
@@ -26,12 +26,12 @@ export async function requestCode(input: { email: string; es?: boolean }): Promi
 }
 
 /** Sign-in step 2. Redirects to the right app on success. */
-export async function verifyCode(input: { email: string; code: string; es?: boolean }): Promise<Result> {
+export async function verifyCode(input: { email: string; code: string; es?: boolean; app?: boolean }): Promise<Result> {
   const email = Email.safeParse(input.email);
   if (!email.success || !/^\d{6}$/.test(input.code.trim())) {
     return { ok: false, field: "code", error: input.es ? "Escribe los 6 números del correo." : "Enter the 6 digits from the email." };
   }
-  const r = await verifyLoginCode(email.data, input.code);
+  const r = await verifyLoginCode(email.data, input.code, input.app ? "app" : "web");
   if (!r.ok) {
     const es = input.es;
     const msg = {
@@ -42,7 +42,41 @@ export async function verifyCode(input: { email: string; code: string; es?: bool
     return { ok: false, field: "code", error: msg };
   }
   const [u] = await sql<{ kind: string }[]>`select kind from users where id = ${r.userId}`;
-  redirect(u.kind === "caregiver" ? "/c" : "/app");
+  redirect(u.kind === "caregiver" ? "/c" : u.kind === "admin" ? "/admin" : "/app");
+}
+
+/**
+ * Caregiver sign-in by text, step 1. Same answer whether or not the number has an account,
+ * so the screen can't be used to find out who uses Cercana.
+ */
+export async function requestPhoneCode(input: { mobile: string; es?: boolean }): Promise<Result> {
+  const es = Boolean(input.es);
+  const phone = toE164(input.mobile);
+  if (!phone) return { ok: false, field: "mobile", error: es ? "Escribe un número de celular de EE. UU. de 10 dígitos." : "Enter a 10-digit US mobile number." };
+  const r = await sendPhoneCode(phone, es);
+  if (r === "limit") return { ok: false, error: es ? "Pediste muchos códigos. Espera una hora e inténtalo de nuevo." : "Too many codes requested. Wait an hour, then try again." };
+  if (r === "blocked") {
+    return { ok: false, field: "mobile", error: es
+      ? "No pudimos enviar el texto. Si respondiste STOP, responde START a nuestro número o entra con tu correo."
+      : "We couldn't text that number. If you replied STOP, reply START to our number, or sign in with your email instead." };
+  }
+  return { ok: true };
+}
+
+/** Caregiver sign-in by text, step 2. Redirects to the caregiver app on success. */
+export async function verifyPhoneCode(input: { mobile: string; code: string; es?: boolean; app?: boolean }): Promise<Result> {
+  const es = Boolean(input.es);
+  const phone = toE164(input.mobile);
+  const email = phone ? await emailForPhone(phone) : null;
+  if (!/^\d{6}$/.test(input.code.trim())) return { ok: false, field: "code", error: es ? "Escribe los 6 números del texto." : "Enter the 6 digits from the text." };
+  if (!email) return { ok: false, field: "code", error: es ? "Ese código no coincide. Pide uno nuevo." : "That code doesn't match. Send yourself a new one." };
+  const r = await verifyLoginCode(email, input.code, input.app ? "app" : "web");
+  if (!r.ok) {
+    return { ok: false, field: "code", error: r.reason === "wrong"
+      ? (es ? "Ese código no coincide. Revisa el último texto e inténtalo otra vez." : "That code doesn't match. Check the latest text and try again.")
+      : (es ? "Ese código venció. Pide uno nuevo." : "That code has expired. Send yourself a new one.") };
+  }
+  redirect("/c");
 }
 
 export async function signOut() {

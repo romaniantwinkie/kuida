@@ -68,3 +68,44 @@ export async function agenciesToCheck(): Promise<AgencyToCheck[]> {
     where a.status <> 'approved' or a.license_expires_on is null or a.license_expires_on < current_date + 60
     order by a.status = 'pending' desc, a.license_expires_on nulls first, a.created_at`;
 }
+
+export type AdminOverview = {
+  totals: { agencies: number; approved: number; pending: number; suspended: number; caregivers: number; textsOn: number; foundingTaken: number; offersLast7: number; filledByTextLast7: number };
+  agencies: {
+    id: string; name: string; status: string; statusReason: string | null; plan: string; billingStatus: string; foundingNumber: number | null;
+    trialEndsAt: Date | null; owner: string; members: number; caregivers: number; openShifts: number; licenseExpiresOn: string | null; lastCheckedAt: Date | null; createdAt: Date;
+  }[];
+};
+
+/** Everything the admin home shows: counts, and every agency with its license, billing and activity. */
+export async function adminOverview(): Promise<AdminOverview> {
+  await requireAdmin();
+  const [totals] = await sql<AdminOverview["totals"][]>`
+    select (select count(*)::int from agencies) as agencies,
+           (select count(*)::int from agencies where status = 'approved') as approved,
+           (select count(*)::int from agencies where status = 'pending') as pending,
+           (select count(*)::int from agencies where status = 'suspended') as suspended,
+           (select count(*)::int from caregiver_profiles) as caregivers,
+           (select count(*)::int from caregiver_profiles where sms_status = 'opted_in') as texts_on,
+           (select count(*)::int from agencies where founding_number is not null) as founding_taken,
+           (select count(*)::int from shift_offers where sent_at > now() - interval '7 days') as offers_last7,
+           (select count(*)::int from shifts where filled_via = 'text' and filled_at > now() - interval '7 days') as filled_by_text_last7`;
+  const agencies = await sql<AdminOverview["agencies"]>`
+    select a.id, a.name, a.status, a.status_reason, a.plan, a.billing_status, a.founding_number, a.trial_ends_at,
+           (select u.email from agency_members m join users u on u.id = m.user_id where m.agency_id = a.id and m.role = 'owner' limit 1) as owner,
+           (select count(*)::int from agency_members m where m.agency_id = a.id) as members,
+           (select count(*)::int from connections c where c.agency_id = a.id and c.status = 'connected') as caregivers,
+           (select count(*)::int from shifts s where s.agency_id = a.id and s.status in ('open', 'outreach') and s.starts_at > now()) as open_shifts,
+           to_char(a.license_expires_on, 'YYYY-MM-DD') as license_expires_on, a.last_checked_at, a.created_at
+    from agencies a
+    order by a.status = 'pending' desc, a.created_at desc`;
+  return { totals, agencies };
+}
+
+/** One agency's license check history, newest first. */
+export async function licenseHistory(agencyId: string) {
+  await requireAdmin();
+  return sql<{ outcome: string; licenseNumber: string | null; licenseType: string | null; expiresOn: string | null; source: string; note: string | null; checkedByLabel: string | null; checkedAt: Date }[]>`
+    select outcome, license_number, license_type, to_char(expires_on, 'YYYY-MM-DD') as expires_on, source, note, checked_by_label, checked_at
+    from license_checks where agency_id = ${agencyId} order by checked_at desc`;
+}

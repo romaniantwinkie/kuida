@@ -1,8 +1,9 @@
 import "server-only";
 import { sql } from "./db";
 import { sendMail } from "./mail";
+import { sendPush } from "./push";
 import {
-  CONSENT_WORDING, classifyInbound, filledText, goneText, helpText, howToReplyText, noOfferText, offerText,
+  CONSENT_WORDING, classifyInbound, filledText, goneText, helpText, howToReplyText, noOfferText, offerAlert, offerText,
   optInText, optOutText, passedText, wonText, type Lang,
 } from "./sms-core";
 import { logSms, sendSms, supportContact } from "./sms";
@@ -30,12 +31,15 @@ export async function optOutFromWeb(userId: string) {
     if (p?.mobileE164) {
       await tx`insert into sms_consent_events (phone, user_id, event, channel, wording) values (${p.mobileE164}, ${userId}, 'opt_out', 'web', 'Turned off texts in profile')`;
     }
-    await tx`update shift_offers set status = 'closed' where caregiver_id = ${userId} and status in ('queued', 'sent')`;
+    // Offers the app also shows stay open; only the ones that went by text alone close.
+    await tx`update shift_offers set status = 'closed' where caregiver_id = ${userId} and status in ('queued', 'sent')
+             and not (channels && '{push,app}')`;
   });
 }
 
 // ---------------------------------------------------------------- sending offers
 
+/** no-texts means the caregiver can't be reached: texts aren't on and the app has no alerts turned on either. */
 export type OfferSkip = { caregiverId: string; reason: "not-connected" | "not-screened" | "no-texts" | "already-offered" | "send-failed" };
 
 type ShiftRow = {
@@ -44,8 +48,9 @@ type ShiftRow = {
 };
 
 /**
- * Texts an open shift to the given caregivers. Only caregivers who are connected with this agency,
- * marked screened by it, and opted in to texts get one. Each caregiver gets one offer per shift.
+ * Offers an open shift to the given caregivers, by text and by app alert, whichever each has on.
+ * Only caregivers who are connected with this agency and marked screened by it get one.
+ * Each caregiver gets one offer per shift. The app shows every open offer, alert or not.
  */
 export async function sendOffers(agencyId: string, userId: string, shiftId: string, caregiverIds: string[]) {
   const [shift] = await sql<ShiftRow[]>`
@@ -59,14 +64,15 @@ export async function sendOffers(agencyId: string, userId: string, shiftId: stri
 
   const ids = [...new Set(caregiverIds)];
   const rows = ids.length
-    ? await sql<{ caregiverId: string; connected: boolean; screened: boolean; mobileE164: string | null; smsStatus: string; smsLang: Lang; suppressed: boolean; offered: boolean }[]>`
+    ? await sql<{ caregiverId: string; connected: boolean; screened: boolean; mobileE164: string | null; smsStatus: string; smsLang: Lang; suppressed: boolean; offered: boolean; push: boolean }[]>`
         select p.user_id as caregiver_id,
                coalesce(c.status = 'connected', false) as connected,
                c.screened_on is not null as screened,
                p.mobile_e164, p.sms_status, p.sms_lang,
                exists (select 1 from sms_suppressions x where x.phone = p.mobile_e164) as suppressed,
                exists (select 1 from shift_offers o where o.shift_id = ${shiftId} and o.caregiver_id = p.user_id
-                       and o.status not in ('closed', 'failed')) as offered
+                       and o.status not in ('closed', 'failed')) as offered,
+               exists (select 1 from push_subscriptions ps where ps.user_id = p.user_id) as push
         from caregiver_profiles p
         left join connections c on c.caregiver_id = p.user_id and c.agency_id = ${agencyId}
         where p.user_id in ${sql(ids)}`
@@ -75,33 +81,48 @@ export async function sendOffers(agencyId: string, userId: string, shiftId: stri
   const skipped: OfferSkip[] = ids.filter((id) => !rows.some((r) => r.caregiverId === id)).map((caregiverId) => ({ caregiverId, reason: "not-connected" }));
   const sent: string[] = [];
   for (const r of rows) {
+    const texts = r.smsStatus === "opted_in" && Boolean(r.mobileE164) && !r.suppressed;
     const reason: OfferSkip["reason"] | null = !r.connected ? "not-connected"
       : !r.screened ? "not-screened"
       : r.offered ? "already-offered"
-      : r.smsStatus !== "opted_in" || !r.mobileE164 || r.suppressed ? "no-texts"
+      : !texts && !r.push ? "no-texts"
       : null;
     if (reason) { skipped.push({ caregiverId: r.caregiverId, reason }); continue; }
     const [offer] = await sql<{ id: string }[]>`
       insert into shift_offers (shift_id, caregiver_id, lang, sent_by) values (${shiftId}, ${r.caregiverId}, ${r.smsLang}, ${userId})
       on conflict (shift_id, caregiver_id) do update set status = 'queued', lang = excluded.lang, sent_by = excluded.sent_by,
-        sent_at = null, responded_at = null, created_at = now()
+        sent_at = null, responded_at = null, created_at = now(), channels = '{}' 
       where shift_offers.status in ('closed', 'failed')
       returning id`;
     if (!offer) { skipped.push({ caregiverId: r.caregiverId, reason: "already-offered" }); continue; }
-    const res = await sendSms(r.mobileE164!, offerText(r.smsLang, { ...shift, timeZone: shift.timezone }), { offerId: offer.id });
-    if (res.ok) {
-      await sql`update shift_offers set status = 'sent', sent_at = now() where id = ${offer.id}`;
+    const fields = { ...shift, timeZone: shift.timezone };
+    const channels: string[] = [];
+    let textFailed: "suppressed" | "failed" | null = null;
+    if (texts) {
+      const res = await sendSms(r.mobileE164!, offerText(r.smsLang, fields), { offerId: offer.id });
+      if (res.ok) channels.push("sms");
+      else textFailed = res.reason;
+    }
+    if (r.push) {
+      const n = await sendPush(r.caregiverId, { ...offerAlert(r.smsLang, fields), url: `/c/offers/${offer.id}`, tag: `offer-${offer.id}` })
+        .catch((e) => { console.error("[offers] push failed", e); return 0; });
+      // Alert or not, someone with the app sees the offer the next time they open it.
+      channels.push(n > 0 ? "push" : "app");
+    }
+    if (channels.length) {
+      await sql`update shift_offers set status = 'sent', sent_at = now(), channels = ${channels} where id = ${offer.id}`;
       sent.push(r.caregiverId);
     } else {
       await sql`update shift_offers set status = 'failed' where id = ${offer.id}`;
-      skipped.push({ caregiverId: r.caregiverId, reason: res.reason === "suppressed" ? "no-texts" : "send-failed" });
+      skipped.push({ caregiverId: r.caregiverId, reason: textFailed === "suppressed" && !r.push ? "no-texts" : "send-failed" });
     }
   }
-  if (sent.length) {
-    await sql`update shifts set status = 'outreach', updated_at = now() where id = ${shiftId} and status = 'open'`;
-    await sql`insert into audit_log (agency_id, user_id, action, detail)
-              values (${agencyId}, ${userId}, 'shift.offers_sent', ${sql.json({ shift: shift.number, sent: sent.length, skipped: skipped.length })})`;
-  }
+  if (sent.length) await sql`update shifts set status = 'outreach', updated_at = now() where id = ${shiftId} and status = 'open'`;
+  // Logged even when nothing went out, so the compliance log shows offers held back for missing screening.
+  const reasons: Record<string, number> = {};
+  for (const k of skipped) reasons[k.reason] = (reasons[k.reason] ?? 0) + 1;
+  await sql`insert into audit_log (agency_id, user_id, action, detail)
+            values (${agencyId}, ${userId}, 'shift.offers_sent', ${sql.json({ shift: shift.number, sent: sent.length, skipped: skipped.length, reasons })})`;
   return { ok: true as const, sent: sent.length, skipped };
 }
 
@@ -140,7 +161,8 @@ export async function handleInbound(from: string, body: string, sid: string | nu
       await tx`insert into sms_consent_events (phone, user_id, event, channel, wording) values (${from}, ${ids[0] ?? null}, 'opt_out', 'sms', ${body.trim().slice(0, 40)})`;
       if (ids.length) {
         await tx`update caregiver_profiles set sms_status = 'opted_out' where user_id in ${tx(ids)}`;
-        await tx`update shift_offers set status = 'closed' where caregiver_id in ${tx(ids)} and status in ('queued', 'sent')`;
+        await tx`update shift_offers set status = 'closed' where caregiver_id in ${tx(ids)} and status in ('queued', 'sent')
+                 and not (channels && '{push,app}')`;
       }
     });
     return reply(optOutText(lang));
@@ -174,7 +196,7 @@ export async function handleInbound(from: string, body: string, sid: string | nu
 
   if (msg.kind === "other") return reply((await openOfferId(active)) ? howToReplyText(lang) : null);
 
-  const out = msg.kind === "accept" ? await accept(active) : await decline(active);
+  const out = msg.kind === "accept" ? await accept({ ids: active }, "text") : await decline({ ids: active });
   if (out.kind === "none") return reply(noOfferText(lang));
   const f = { agency: out.agency, startsAt: out.startsAt, endsAt: out.endsAt, timeZone: out.timeZone };
   if (out.kind === "won") {
@@ -188,7 +210,7 @@ export async function handleInbound(from: string, body: string, sid: string | nu
 async function openOfferId(caregiverIds: string[]) {
   const [o] = await sql<{ id: string }[]>`
     select o.id from shift_offers o join shifts s on s.id = o.shift_id
-    where o.caregiver_id in ${sql(caregiverIds)} and o.status = 'sent' and s.starts_at > now() limit 1`;
+    where o.caregiver_id in ${sql(caregiverIds)} and o.status = 'sent' and 'sms' = any(o.channels) and s.starts_at > now() limit 1`;
   return o?.id ?? null;
 }
 
@@ -198,13 +220,20 @@ type Tx = typeof sql;
 type OfferRow = { id: string; status: string; lang: Lang; caregiverId: string; shiftId: string };
 type LockedShift = { id: string; number: number; status: string; startsAt: Date; endsAt: Date; agencyId: string; agency: string; timezone: string };
 
-async function lockLatestOffer(tx: Tx, ids: string[]): Promise<{ o: OfferRow; s: LockedShift } | null> {
+/** Which offer a reply answers: by text, the newest one sent by text; in the app, the one tapped. */
+type Pick = { ids: string[] } | { offerId: string; caregiverId: string };
+
+async function lockOffer(tx: Tx, pick: Pick): Promise<{ o: OfferRow; s: LockedShift } | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const [peek] = await tx<OfferRow[]>`
-      select o.id, o.shift_id from shift_offers o
-      where o.caregiver_id in ${tx(ids)} and o.status in ('sent', 'closed') and o.responded_at is null
-        and o.sent_at > now() - interval '7 days'
-      order by o.sent_at desc limit 1`;
+    const [peek] = "ids" in pick
+      ? await tx<OfferRow[]>`
+          select o.id, o.shift_id from shift_offers o
+          where o.caregiver_id in ${tx(pick.ids)} and o.status in ('sent', 'closed') and o.responded_at is null
+            and o.sent_at > now() - interval '7 days' and 'sms' = any(o.channels)
+          order by o.sent_at desc limit 1`
+      : await tx<OfferRow[]>`
+          select o.id, o.shift_id from shift_offers o
+          where o.id = ${pick.offerId} and o.caregiver_id = ${pick.caregiverId} and o.status in ('sent', 'closed') and o.responded_at is null`;
     if (!peek) return null;
     const [s] = await tx<LockedShift[]>`
       select s.id, s.number, s.status, s.starts_at, s.ends_at, s.agency_id, a.name as agency, a.timezone
@@ -229,19 +258,19 @@ const retrying = async <T>(fn: () => Promise<T>): Promise<T> => {
 };
 
 /** First yes wins: the shift row is locked, so two replies at the same moment can't both win. */
-async function accept(ids: string[]): Promise<Outcome> {
+async function accept(pick: Pick, via: "text" | "app"): Promise<Outcome> {
   return retrying(() => sql.begin(async (tx) => {
-    const got = await lockLatestOffer(tx as unknown as Tx, ids);
+    const got = await lockOffer(tx as unknown as Tx, pick);
     if (!got) return { kind: "none" } as const;
     const { o, s } = got;
     const base = { lang: o.lang, offerId: o.id, agency: s.agency, startsAt: s.startsAt, endsAt: s.endsAt, timeZone: s.timezone, shiftNumber: s.number, agencyId: s.agencyId, caregiverId: o.caregiverId };
     const open = ["open", "outreach"].includes(s.status) && s.startsAt.getTime() > Date.now();
     if (o.status === "sent" && open) {
-      await tx`update shifts set status = 'filled', filled_by = ${o.caregiverId}, filled_at = now(), filled_via = 'text', updated_at = now() where id = ${s.id}`;
+      await tx`update shifts set status = 'filled', filled_by = ${o.caregiverId}, filled_at = now(), filled_via = ${via}, updated_at = now() where id = ${s.id}`;
       await tx`update shift_offers set status = 'accepted', responded_at = now() where id = ${o.id}`;
       await tx`update shift_offers set status = 'closed' where shift_id = ${s.id} and id <> ${o.id} and status in ('queued', 'sent')`;
       await tx`insert into audit_log (agency_id, user_id, action, detail)
-               values (${s.agencyId}, ${o.caregiverId}, 'shift.filled', ${tx.json({ shift: s.number, via: "text" })})`;
+               values (${s.agencyId}, ${o.caregiverId}, 'shift.filled', ${tx.json({ shift: s.number, via })})`;
       return { kind: "won", ...base } as const;
     }
     await tx`update shift_offers set status = 'late', responded_at = now() where id = ${o.id}`;
@@ -249,9 +278,9 @@ async function accept(ids: string[]): Promise<Outcome> {
   }));
 }
 
-async function decline(ids: string[]): Promise<Outcome> {
+async function decline(pick: Pick): Promise<Outcome> {
   return retrying(() => sql.begin(async (tx) => {
-    const got = await lockLatestOffer(tx as unknown as Tx, ids);
+    const got = await lockOffer(tx as unknown as Tx, pick);
     if (!got) return { kind: "none" } as const;
     const { o, s } = got;
     await tx`update shift_offers set status = case when status = 'sent' then 'declined' else status end, responded_at = now() where id = ${o.id}`;
@@ -259,13 +288,72 @@ async function decline(ids: string[]): Promise<Outcome> {
   }));
 }
 
-async function tellAgency(agencyId: string, shiftNumber: number, caregiver: string, f: { startsAt: Date; endsAt: Date; timeZone: string }) {
+async function tellAgency(agencyId: string, shiftNumber: number, caregiver: string, f: { startsAt: Date; endsAt: Date; timeZone: string }, via: "text" | "app" = "text") {
   const members = await sql<{ email: string }[]>`
     select u.email from agency_members m join users u on u.id = m.user_id where m.agency_id = ${agencyId}`;
   const when = new Intl.DateTimeFormat("en-US", { timeZone: f.timeZone, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(f.startsAt);
   const app = (process.env.APP_URL ?? "").replace(/\/+$/, "");
   for (const m of members) {
-    await sendMail(m.email, `Shift #${shiftNumber} filled by text`,
-      `${caregiver} accepted shift #${shiftNumber} (${when}) by text.\n\nSend them the visit details directly. The shift is marked filled in Cercana: ${app}/app`);
+    const how = via === "app" ? "in the Cercana app" : "by text";
+    await sendMail(m.email, `Shift #${shiftNumber} filled ${how}`,
+      `${caregiver} accepted shift #${shiftNumber} (${when}) ${how}.\n\nSend them the visit details directly. The shift is marked filled in Cercana: ${app}/app`);
   }
+}
+
+// ---------------------------------------------------------------- the caregiver app
+
+export type AppOffer = {
+  id: string;
+  status: "sent" | "accepted" | "declined" | "late" | "closed";
+  /** True while tapping Accept can still win the shift. */
+  open: boolean;
+  agency: string;
+  area: string;
+  zip: string;
+  role: string;
+  payMin: number;
+  payMax: number;
+  startsAt: Date;
+  endsAt: Date;
+  timeZone: string;
+  shiftNumber: number;
+  sentAt: Date | null;
+  respondedAt: Date | null;
+  /** Set when this caregiver won the shift: the agency sends the visit details directly. */
+  won: boolean;
+};
+
+/**
+ * The caregiver's offers for the app: open ones first, then the last two weeks of answered ones.
+ * Never the visit address, which stays with the agency.
+ */
+export async function appOffers(caregiverId: string) {
+  return sql<AppOffer[]>`
+    select o.id,
+           case when o.status = 'sent' and o.responded_at is null then 'sent' else o.status end as status,
+           (o.status = 'sent' and o.responded_at is null and s.status in ('open', 'outreach') and s.starts_at > now()) as open,
+           a.name as agency, s.area, s.zip, s.role, s.pay_min::float as pay_min, s.pay_max::float as pay_max,
+           s.starts_at, s.ends_at, a.timezone as time_zone, s.number as shift_number, o.sent_at, o.responded_at,
+           (o.status = 'accepted' and s.filled_by = ${caregiverId}) as won
+    from shift_offers o
+    join shifts s on s.id = o.shift_id
+    join agencies a on a.id = s.agency_id
+    where o.caregiver_id = ${caregiverId} and o.status in ('sent', 'accepted', 'declined', 'late', 'closed')
+      and o.sent_at is not null
+      and (o.status = 'sent' or coalesce(o.responded_at, o.sent_at) > now() - interval '14 days')
+    order by (o.status = 'sent' and s.starts_at > now()) desc, s.starts_at asc
+    limit 50`;
+}
+
+/** Accept or pass on one offer from the app. Same first-yes-wins lock as a text reply. */
+export async function respondInApp(caregiverId: string, offerId: string, yes: boolean):
+  Promise<{ ok: true; result: "won" | "filled" | "gone" | "passed" } | { ok: false; reason: "not-found" }> {
+  const out = yes ? await accept({ offerId, caregiverId }, "app") : await decline({ offerId, caregiverId });
+  if (out.kind === "none") return { ok: false, reason: "not-found" };
+  if (out.kind === "won") {
+    const [p] = await sql<{ firstName: string; lastName: string }[]>`select first_name, last_name from caregiver_profiles where user_id = ${caregiverId}`;
+    const f = { agency: out.agency, startsAt: out.startsAt, endsAt: out.endsAt, timeZone: out.timeZone };
+    await tellAgency(out.agencyId, out.shiftNumber, `${p.firstName} ${p.lastName.slice(0, 1)}.`, f, "app").catch((e) => console.error("[offers] agency email failed", e));
+  }
+  return { ok: true, result: out.kind };
 }

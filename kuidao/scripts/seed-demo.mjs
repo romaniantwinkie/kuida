@@ -28,6 +28,7 @@ async function remove(tx) {
   const ids = ags.map((r) => r.id);
   if (ids.length) {
     await tx`delete from sms_messages where offer_id in (select o.id from shift_offers o join shifts s on s.id = o.shift_id where s.agency_id in ${tx(ids)})`;
+    await tx`delete from billing_events where agency_id in ${tx(ids)}`;
     await tx`delete from agencies where id in ${tx(ids)}`;
   }
   const users = await tx`select id from users where email like ${DEMO}`;
@@ -69,7 +70,7 @@ const ZIP = {
 const AGENCIES = [
   {
     key: "mangrove", name: "Mangrove Lane Home Care", type: "Home care (non-medical) agency", license: "DEMO-0001",
-    zip: "33135", plan: "pro", owner: "rosa@mangrove-lane.example", ownerName: "Rosa Quintero",
+    zip: "33135", plan: "pro", billing: "trialing", owner: "rosa@mangrove-lane.example", ownerName: "Rosa Quintero",
     scheduler: "dev@mangrove-lane.example", schedulerName: "Devon Price",
     check: { outcome: "verified", type: "Homemaker and companion", name: "Mangrove Lane Home Care LLC", expires: 400 },
   },
@@ -136,6 +137,13 @@ await sql.begin(async (tx) => {
       agency[a.key].schedulerId = s.id;
       await tx`insert into agency_members (agency_id, user_id, role, invited_by) values (${ag.id}, ${s.id}, 'scheduler', ${o.id})`;
     }
+    if (a.billing) {
+      // Founding agency on a six-month free trial, as if it subscribed 40 days ago.
+      await tx`select claim_founding_spot(${ag.id})`;
+      await tx`update agencies set billing_status = ${a.billing}, trial_ends_at = ${new Date(Date.now() + 140 * DAY)},
+                 current_period_end = ${new Date(Date.now() + 140 * DAY)} where id = ${ag.id}`;
+      await tx`insert into billing_events (id, agency_id, type, summary) values (${`demo-seed-${a.key}`}, ${ag.id}, 'demo.subscription_started', ${tx.json({ plan: a.plan, founding: true })})`;
+    }
     if (a.check) {
       const c = a.check;
       await tx`select record_license_check(${ag.id}, ${c.outcome}, ${a.license}, ${c.type}, ${c.name},
@@ -146,7 +154,8 @@ await sql.begin(async (tx) => {
   const cg = {};
   for (const c of CAREGIVERS) {
     const z = ZIP[c.zip];
-    const email = `${c.first.toLowerCase().replace(/[^a-z]/g, "")}.${c.last.toLowerCase().replace(/[^a-z]/g, "")}@caregiver.example`;
+    const slug = (x) => x.normalize("NFD").toLowerCase().replace(/[^a-z]/g, ""); // Lucía -> lucia
+    const email = `${slug(c.first)}.${slug(c.last)}@caregiver.example`;
     const [u] = await tx`insert into users (email, name, kind) values (${email}, ${`${c.first} ${c.last}`}, 'caregiver') returning id`;
     const e164 = c.mobile ? `+1${c.mobile}` : null;
     await tx`
@@ -162,6 +171,11 @@ await sql.begin(async (tx) => {
       await tx`insert into sms_consent_events (phone, user_id, event, channel, wording, created_at)
                values (${e164}, ${u.id}, 'opt_out', 'sms', 'STOP', ${new Date(Date.now() - 3 * DAY)})`;
       await tx`insert into sms_suppressions (phone) values (${e164}) on conflict do nothing`;
+    }
+    if (c.connect && c.screened != null) {
+      const a = agency[c.connect];
+      await tx`insert into audit_log (agency_id, user_id, action, detail, at)
+               values (${a.id}, ${a.ownerId}, 'caregiver.screened', ${tx.json({ caregiver: u.id, on: ymd(-c.screened) })}, ${new Date(Date.now() - c.screened * DAY)})`;
     }
     if (c.connect) {
       const a = agency[c.connect];
@@ -188,12 +202,12 @@ await sql.begin(async (tx) => {
       returning id, number`;
     return { ...r, ...s };
   };
-  const offer = async (shiftId, name, status, minutesAgo, answeredAgo) => {
+  const offer = async (shiftId, name, status, minutesAgo, answeredAgo, channels = ["sms"]) => {
     const c = cg[name];
     const [o] = await tx`
-      insert into shift_offers (shift_id, caregiver_id, status, lang, sent_by, sent_at, responded_at, created_at)
+      insert into shift_offers (shift_id, caregiver_id, status, lang, sent_by, sent_at, responded_at, created_at, channels)
       values (${shiftId}, ${c.id}, ${status}, ${c.lang}, ${m.schedulerId}, ${new Date(Date.now() - minutesAgo * 60000)},
-              ${answeredAgo == null ? null : new Date(Date.now() - answeredAgo * 60000)}, ${new Date(Date.now() - minutesAgo * 60000)})
+              ${answeredAgo == null ? null : new Date(Date.now() - answeredAgo * 60000)}, ${new Date(Date.now() - minutesAgo * 60000)}, ${channels})
       returning id`;
     return { ...c, id: o.id };
   };
@@ -235,6 +249,8 @@ await sql.begin(async (tx) => {
   const o5 = await offer(s2.id, "Tiana Brooks", "declined", 25, 15);
   await text("out", o4.e164, offerBody(o4.lang, s2), o4.id, 25);
   await text("out", o5.e164, offerBody(o5.lang, s2), o5.id, 25);
+  // Marisol got this one as an app alert, not a text: it waits in her app's Offers tab.
+  await offer(s2.id, "Marisol Acosta", "sent", 25, null, ["push"]);
   await text("in", o5.e164, "2", o5.id, 15);
 
   // 3. Open, no offers yet: the one to try sending offers on.
@@ -245,7 +261,14 @@ await sql.begin(async (tx) => {
   // 5. Cancelled.
   await shift({ zip: "33142", starts: at(1, 14), ends: at(1, 18), role: "HHA", pay: [17, 19], status: "cancelled" });
 
-  await tx`insert into audit_log (agency_id, user_id, action, detail) values (${m.id}, ${m.schedulerId}, 'shift.filled', ${tx.json({ shift: s1.number, via: "text", demo: true })})`;
+  const log = (userId, action, detail, minutesAgo) =>
+    tx`insert into audit_log (agency_id, user_id, action, detail, at) values (${m.id}, ${userId}, ${action}, ${tx.json({ ...detail, demo: true })}, ${new Date(Date.now() - minutesAgo * 60000)})`;
+  await log(m.schedulerId, "shift.offers_sent", { shift: s1.number, sent: 3, skipped: 1, reasons: { "not-screened": 1 } }, 130);
+  await log(cg["Yanelis Ferrer"].id, "shift.filled", { shift: s1.number, via: "text" }, 120);
+  await log(m.schedulerId, "shift.offers_sent", { shift: s2.number, sent: 2, skipped: 1, reasons: { "no-texts": 1 } }, 25);
+  await log(m.schedulerId, "shift.offers_sent", { shift: s2.number, sent: 0, skipped: 1, reasons: { "not-screened": 1 } }, 20);
+  await log(m.ownerId, "document.viewed", { caregiver: cg["Jean-Robert Pierre"].id, doc: "license" }, 300);
+  await log(cg["Marisol Acosta"].id, "documents.shared", { caregiver: cg["Marisol Acosta"].id, count: 4, days: 30 }, 2000);
 });
 
 console.log("Demo data added. Accounts (sign in with: node scripts/admin.mjs code <email>):");
