@@ -61,7 +61,7 @@ export function AppSidebar({ account }: { account?: Account }) {
       {account ? (
         <div className="mx-3 rounded-xl border border-line px-3 py-2">
           <p className="truncate text-sm font-semibold">{account.agency}</p>
-          <p className="text-xs text-muted">{account.status === "approved" ? "Verified agency" : "License check in progress"}</p>
+          <p className="text-xs text-muted">{account.status === "approved" ? "Verified agency" : account.status === "suspended" ? "Paused while we check your license" : "License check in progress"}</p>
         </div>
       ) : (
         <OfficeSwitcher className="mx-3" />

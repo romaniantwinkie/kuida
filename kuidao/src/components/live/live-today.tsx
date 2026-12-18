@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarPlus, Clock, MessageSquareText, Search, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowRight, CalendarPlus, Clock, MessageSquareText, Search, UserPlus } from "lucide-react";
 import { PageHead } from "@/components/page-head";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -29,15 +29,6 @@ export async function LiveToday({ s }: { s: Session & { agency: NonNullable<Sess
           </ButtonLink>
         }
       />
-      {s.agency.status !== "approved" && (
-        <p className="mb-6 flex items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-info" />
-          <span>
-            <b className="font-semibold">We&apos;re checking your agency license.</b> This usually takes one business day. You can add shifts and invite your team now; caregiver profiles become visible
-            once you&apos;re verified.
-          </span>
-        </p>
-      )}
       <div className="grid gap-4 sm:grid-cols-3">
         {tiles.map((t) => (
           <Card key={t.label} className="p-5">

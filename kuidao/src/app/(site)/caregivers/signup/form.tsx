@@ -13,11 +13,12 @@ import { lookupZip } from "@/lib/geocode";
 import { useLang, useT } from "@/lib/i18n";
 import { toProfilePhoto } from "@/lib/photo";
 import { cn } from "@/lib/cn";
+import { SmsConsentText } from "@/components/sms-consent-text";
 import { signupCaregiver } from "@/server/actions/auth";
 
 type Lang = (typeof LANGUAGES)[number];
 
-export function CaregiverSignupForm({ live }: { live: boolean }) {
+export function CaregiverSignupForm({ live, consent }: { live: boolean; consent: { en: string; es: string } }) {
   const t = useT();
   const [lang] = useLang();
   const es = lang === "es";
@@ -27,6 +28,7 @@ export function CaregiverSignupForm({ live }: { live: boolean }) {
   const [codeFor, setCodeFor] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [mobile, setMobile] = useState(""); // not saved in the draft (personal data)
+  const [smsConsent, setSmsConsent] = useState(false); // optional and unticked; never saved in the draft
   const [serverError, setServerError] = useState<{ field?: string; error: string } | null>(null);
   const [pending, start] = useTransition();
   const draft = useDraft("cercana-draft-caregiver-v2", {
@@ -77,6 +79,7 @@ export function CaregiverSignupForm({ live }: { live: boolean }) {
         lastName: d.lastName,
         email: d.email,
         mobile,
+        smsConsent: smsConsent && mobile.trim() !== "",
         zip: d.zip,
         role: d.role,
         languages: d.langs,
@@ -201,11 +204,23 @@ export function CaregiverSignupForm({ live }: { live: boolean }) {
                     type="tel"
                     inputMode="tel"
                     value={mobile}
-                    onValue={setMobile}
+                    onValue={(v) => {
+                      setMobile(v);
+                      if (serverError?.field === "mobile") setServerError(null);
+                    }}
                     validate={(v) => (!v.trim() || v.replace(/\D/g, "").length >= 10 ? null : t({ en: "Enter a 10-digit US mobile number, or leave it empty.", es: "Escribe un celular de 10 dígitos, o déjalo vacío." }))}
-                    hint={t({ en: "For shift offers by text, coming soon. Agencies never see it.", es: "Para ofertas por texto, muy pronto. Las agencias no lo ven." })}
+                    hint={t({ en: "For shift offers by text, if you want them. Agencies never see it.", es: "Para recibir ofertas por texto, si quieres. Las agencias no lo ven." })}
                     autoComplete="tel"
+                    serverError={fieldErr("mobile")}
                   />
+                  {mobile.trim() !== "" && (
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm leading-relaxed text-muted">
+                      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[rgb(var(--brand))]" checked={smsConsent} onChange={(e) => setSmsConsent(e.target.checked)} />
+                      <span>
+                        <SmsConsentText text={es ? consent.es : consent.en} />
+                      </span>
+                    </label>
+                  )}
                 </>
               )}
               {step === 1 && (
