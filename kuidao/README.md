@@ -39,7 +39,9 @@ What's live today:
 | Accounts | Agency sign-up (office + owner), caregiver sign-up, email-code login (no passwords), log out | |
 | Agency console | Today, Shifts (add, edit, fill, cancel) with **ranked real caregivers** per shift, **Find caregivers** by address, **Roster** import + email invites, **Connect** requests, caregiver profiles with **documents vs. your checklist**, Required documents, Team | Messages, Copilot, Compliance log (marked "Sample data") |
 | Caregiver app | Profile, availability, visibility, **connect requests**, **encrypted document vault** (upload, share per agency for 30 days, view log, requests) | Shift offers by text (needs Twilio) |
-| Admin | `node scripts/admin.mjs list / check / approve / suspend / history / code` | Admin panel |
+| Billing | Plans with the founding offer (first 50 agencies get 6 months free, claimed in the database), Stripe Checkout and webhooks when `STRIPE_SECRET_KEY` is set, instant demo subscriptions when it isn't | Billing screen |
+| Compliance | Real log from the audit trail (`src/server/compliance.ts`), CSV at `/api/compliance/export` | Compliance screen still shows sample rows |
+| Admin | `node scripts/admin.mjs list / check / approve / suspend / history / code`; `adminOverview()` and `licenseHistory()` for an admin page; admins sign in to `/admin` | Admin page |
 
 **Homepage and UI details (Nov 2026):** hero timeline (call-out → offers → filled), live status line, founding-offer ticker counting real
 spots, numbered sections, *Post · Match · Fill*, a sample compliance record, "No patient data. Ever.", six short product clips

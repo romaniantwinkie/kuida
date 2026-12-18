@@ -6,7 +6,7 @@ import { LIVE, sql } from "./db";
 export async function foundingSpotsLeft(): Promise<number | null> {
   if (!LIVE) return null;
   try {
-    const [r] = await sql<{ n: number }[]>`select count(*)::int as n from agencies where status <> 'suspended'`;
+    const [r] = await sql<{ n: number }[]>`select count(*)::int as n from agencies where founding_number is not null`;
     return Math.max(0, FOUNDING_OFFER.agencies - r.n);
   } catch {
     return null;

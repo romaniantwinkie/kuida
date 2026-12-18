@@ -42,7 +42,7 @@ export async function verifyCode(input: { email: string; code: string; es?: bool
     return { ok: false, field: "code", error: msg };
   }
   const [u] = await sql<{ kind: string }[]>`select kind from users where id = ${r.userId}`;
-  redirect(u.kind === "caregiver" ? "/c" : "/app");
+  redirect(u.kind === "caregiver" ? "/c" : u.kind === "admin" ? "/admin" : "/app");
 }
 
 export async function signOut() {

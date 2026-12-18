@@ -97,11 +97,12 @@ export async function sendOffers(agencyId: string, userId: string, shiftId: stri
       skipped.push({ caregiverId: r.caregiverId, reason: res.reason === "suppressed" ? "no-texts" : "send-failed" });
     }
   }
-  if (sent.length) {
-    await sql`update shifts set status = 'outreach', updated_at = now() where id = ${shiftId} and status = 'open'`;
-    await sql`insert into audit_log (agency_id, user_id, action, detail)
-              values (${agencyId}, ${userId}, 'shift.offers_sent', ${sql.json({ shift: shift.number, sent: sent.length, skipped: skipped.length })})`;
-  }
+  if (sent.length) await sql`update shifts set status = 'outreach', updated_at = now() where id = ${shiftId} and status = 'open'`;
+  // Logged even when nothing went out, so the compliance log shows offers held back for missing screening.
+  const reasons: Record<string, number> = {};
+  for (const k of skipped) reasons[k.reason] = (reasons[k.reason] ?? 0) + 1;
+  await sql`insert into audit_log (agency_id, user_id, action, detail)
+            values (${agencyId}, ${userId}, 'shift.offers_sent', ${sql.json({ shift: shift.number, sent: sent.length, skipped: skipped.length, reasons })})`;
   return { ok: true as const, sent: sent.length, skipped };
 }
 
