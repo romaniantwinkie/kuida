@@ -5,6 +5,7 @@ import { z } from "zod";
 import { docByKey } from "@/lib/documents";
 import { requireAgency } from "../auth";
 import { audit, sql } from "../db";
+import { isNeverStored } from "../never-stored";
 import type { Result } from "./auth";
 
 const Item = z.object({
@@ -20,7 +21,8 @@ const List = z.array(Item).min(1, "Keep at least one document on the list.").max
 export async function saveRequirements(input: z.input<typeof List>): Promise<Result> {
   const s = await requireAgency();
   if (s.agency.role !== "owner") return { ok: false, error: "Only the office owner can change the document list." };
-  const p = List.safeParse(input);
+  // Documents Cercana never holds are dropped from the list quietly; the screen no longer offers them.
+  const p = List.safeParse(Array.isArray(input) ? input.filter((d) => !isNeverStored(String(d?.key ?? ""))) : input);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Check the list and try again." };
   const keys = new Set<string>();
   for (const d of p.data) {

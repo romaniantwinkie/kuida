@@ -5,6 +5,7 @@ import { docByKey } from "@/lib/documents";
 import { requireAgency, requireCaregiver } from "../auth";
 import { audit, sql } from "../db";
 import { sendMail } from "../mail";
+import { NEVER_STORED_ERROR, isNeverStored } from "../never-stored";
 import { removeStored } from "../vault";
 import { saveUpload } from "../vault-upload";
 import type { Result } from "./auth";
@@ -39,6 +40,7 @@ export async function deleteDocument(key: string): Promise<Result> {
 export async function shareDocuments(agencyId: string, keys: string[], days = 30, es = false): Promise<Result> {
   const s = await requireCaregiver();
   if (!uuid(agencyId) || !Array.isArray(keys) || keys.some((k) => !KEY.test(k)) || ![7, 30, 90].includes(days)) return { ok: false, error: "Check what you're sharing." };
+  if (keys.some(isNeverStored)) return { ok: false, error: T(es, NEVER_STORED_ERROR.en, NEVER_STORED_ERROR.es) };
   const [conn] = await sql<{ status: string }[]>`select status from connections where agency_id = ${agencyId} and caregiver_id = ${s.user.id}`;
   const [agency] = await sql<{ status: string }[]>`select status from agencies where id = ${agencyId}`;
   if (!agency || agency.status !== "approved") return { ok: false, error: T(es, "You can only share with verified agencies.", "Solo puedes compartir con agencias verificadas.") };
@@ -72,6 +74,7 @@ export async function requestDocuments(caregiverId: string, keys: string[]): Pro
   const s = await requireAgency();
   if (s.agency.status !== "approved") return { ok: false, error: "Your office can request documents once your license is verified." };
   if (!uuid(caregiverId) || !keys.length || keys.some((k) => !KEY.test(k))) return { ok: false, error: "Pick the documents to request." };
+  if (keys.some(isNeverStored)) return { ok: false, error: "Cercana doesn't hold Social Security cards, bank details, work permits or W-9s. Collect those directly once you hire." };
   const [cg] = await sql<{ email: string; firstName: string }[]>`select u.email, p.first_name from caregiver_profiles p join users u on u.id = p.user_id where p.user_id = ${caregiverId} and p.visible`;
   if (!cg) return { ok: false, error: "This caregiver isn't available on Cercana right now." };
   for (const k of keys) await sql`insert into document_requests (agency_id, caregiver_id, doc_key) values (${s.agency.id}, ${caregiverId}, ${k}) on conflict do nothing`;
