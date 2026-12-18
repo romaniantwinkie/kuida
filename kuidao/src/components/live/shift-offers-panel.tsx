@@ -28,8 +28,9 @@ const SKIP: Record<string, string> = {
   "send-failed": "the text didn't go through",
 };
 
-const time = (d: Date | string | null) =>
-  d ? new Date(d).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : null;
+// Formatted in the office's time zone so the server and the browser print the same thing.
+const time = (d: Date | string | null, timeZone: string) =>
+  d ? new Date(d).toLocaleString("en-US", { timeZone, weekday: "short", hour: "numeric", minute: "2-digit" }) : null;
 
 /** Texts an open shift to screened caregivers. The first to reply 1 gets it; the list shows who answered. */
 export function ShiftOffersPanel({
@@ -38,8 +39,10 @@ export function ShiftOffersPanel({
   approved,
   caregivers,
   offers,
+  timeZone,
 }: {
   shiftId: string;
+  timeZone: string;
   open: boolean;
   approved: boolean;
   caregivers: OfferableCaregiver[];
@@ -80,7 +83,7 @@ export function ShiftOffersPanel({
             <li key={o.caregiverId} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
               <span className="font-medium">{o.name}</span>
               <span className="flex items-center gap-3">
-                <span className="text-xs text-muted">{time(o.respondedAt) ?? time(o.sentAt)}</span>
+                <span className="text-xs text-muted">{time(o.respondedAt, timeZone) ?? time(o.sentAt, timeZone)}</span>
                 <Badge tone={STATUS[o.status].tone} dot>
                   {STATUS[o.status].label}
                 </Badge>

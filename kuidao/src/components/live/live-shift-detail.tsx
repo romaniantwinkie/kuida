@@ -50,6 +50,7 @@ export async function LiveShiftDetail({ s, shift }: { s: Session & { agency: Non
           approved={s.agency.status === "approved"}
           caregivers={caregivers}
           offers={offers}
+          timeZone={s.agency.timezone}
         />
       </div>
       <div className="mt-6">

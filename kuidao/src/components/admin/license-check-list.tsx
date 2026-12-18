@@ -25,8 +25,9 @@ const OUTCOMES = [
 ] as const;
 type Outcome = (typeof OUTCOMES)[number]["id"];
 
-const day = (d: Date | string | null) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null);
-const isoDay = (iso: string | null) => (iso ? day(`${iso}T12:00:00`) : null);
+// A fixed zone keeps server and browser output identical. Cercana's staff work in Miami.
+const day = (d: Date | string | null) => (d ? new Date(d).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }) : null);
+const isoDay = (iso: string | null) => (iso ? day(`${iso}T12:00:00Z`) : null);
 
 function CheckForm({ a, onDone }: { a: AgencyToCheck; onDone: () => void }) {
   const toast = useToast();
