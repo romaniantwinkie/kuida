@@ -81,6 +81,15 @@ export function offerText(lang: Lang, f: OfferFields): string {
     : `Cercana: New shift from ${f.agency}: ${p.day} ${p.date}, ${p.start}-${p.end}, ${f.area} ${f.zip}, ${f.role}, ${pay}/hr. Reply 1 to accept or 2 to pass. Reply STOP to opt out.`;
 }
 
+/** The phone alert for a new offer. Like the text, it never holds the visit address. */
+export function offerAlert(lang: Lang, f: OfferFields): { title: string; body: string } {
+  const p = shiftParts(f.startsAt, f.endsAt, f.timeZone, lang);
+  const pay = f.payMax > f.payMin ? `$${money(f.payMin)}-${money(f.payMax)}` : `$${money(f.payMin)}`;
+  return lang === "es"
+    ? { title: `Nuevo turno de ${f.agency}`, body: `${p.day} ${p.date}, ${p.start}-${p.end} · ${f.area} · ${f.role} · ${pay}/h. Toque para aceptar o rechazar.` }
+    : { title: `New shift from ${f.agency}`, body: `${p.day} ${p.date}, ${p.start}-${p.end} · ${f.area} · ${f.role} · ${pay}/hr. Tap to accept or pass.` };
+}
+
 type Short = { agency: string; startsAt: Date; endsAt: Date; timeZone: string };
 
 export function wonText(lang: Lang, f: Short): string {
@@ -109,6 +118,17 @@ export function passedText(lang: Lang, f: Short): string {
   return lang === "es"
     ? `Cercana: Entendido, rechazó el turno del ${p.date} con ${f.agency}.`
     : `Cercana: Got it, you passed on the ${p.date} shift with ${f.agency}.`;
+}
+
+/**
+ * A sign-in code by text. The last line is the WebOTP format, so phones offer to fill the code in
+ * on the sign-in screen (and only on that site).
+ */
+export function loginCodeText(lang: Lang, code: string, siteHost: string): string {
+  const line = lang === "es"
+    ? `Cercana: Su código para entrar es ${code}. Vence en 10 minutos. No lo comparta.`
+    : `Cercana: Your sign-in code is ${code}. It expires in 10 minutes. Don't share it.`;
+  return `${line}\n\n@${siteHost.replace(/[:/].*$/, "")} #${code}`;
 }
 
 export function howToReplyText(lang: Lang): string {

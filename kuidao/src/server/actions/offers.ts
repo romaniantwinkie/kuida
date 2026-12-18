@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAgency } from "../auth";
+import { requireAgency, requireCaregiver } from "../auth";
 import { audit, sql } from "../db";
-import { sendOffers, type OfferSkip } from "../offers";
+import { appOffers, respondInApp, sendOffers, type OfferSkip } from "../offers";
 import type { Result } from "./auth";
 
 const Send = z.object({ shiftId: z.string().uuid(), caregiverIds: z.array(z.string().uuid()).min(1).max(50) });
 
-/** Texts an open shift to up to 50 caregivers. The first to reply 1 gets it. */
+/** Offers an open shift to up to 50 caregivers by text and app alert. The first to accept gets it. */
 export async function sendShiftOffers(input: z.input<typeof Send>): Promise<Result & { sent?: number; skipped?: OfferSkip[] }> {
   const s = await requireAgency();
   if (s.agency.status !== "approved") return { ok: false, error: "Your office can send shift offers once your license is verified." };
@@ -18,7 +18,7 @@ export async function sendShiftOffers(input: z.input<typeof Send>): Promise<Resu
   const r = await sendOffers(s.agency.id, s.user.id, p.data.shiftId, p.data.caregiverIds);
   if (!r.ok) return r;
   revalidatePath("/app", "layout");
-  if (!r.sent) return { ok: false, error: "None of these caregivers can get a text offer right now.", sent: 0, skipped: r.skipped };
+  if (!r.sent) return { ok: false, error: "None of these caregivers can get an offer right now. They need texts or app alerts turned on.", sent: 0, skipped: r.skipped };
   return { ok: true, sent: r.sent, skipped: r.skipped };
 }
 
@@ -44,4 +44,28 @@ export async function setScreened(input: z.input<typeof Screen>): Promise<Result
   await audit(screenedOn ? "caregiver.screened" : "caregiver.screening_cleared", { caregiver: caregiverId, on: screenedOn }, { agencyId: s.agency.id, userId: s.user.id });
   revalidatePath("/app", "layout");
   return { ok: true };
+}
+
+// ---------------------------------------------------------------- caregiver app
+
+/** The caregiver's offers: open ones first, then the last two weeks of answered ones. */
+export async function myOffers() {
+  const s = await requireCaregiver();
+  return appOffers(s.user.id);
+}
+
+const Respond = z.object({ offerId: z.string().uuid(), accept: z.boolean() });
+
+/**
+ * Accept or pass from the app. result is won (the shift is yours), filled (someone else got it first),
+ * gone (the agency closed or filled it) or passed.
+ */
+export async function respondToOffer(input: z.input<typeof Respond>) {
+  const s = await requireCaregiver();
+  const p = Respond.safeParse(input);
+  if (!p.success) return { ok: false as const, error: "We couldn't find that offer." };
+  const r = await respondInApp(s.user.id, p.data.offerId, p.data.accept);
+  if (!r.ok) return { ok: false as const, error: "This offer was already answered or has closed." };
+  revalidatePath("/c", "layout");
+  return { ok: true as const, result: r.result };
 }

@@ -154,7 +154,8 @@ await sql.begin(async (tx) => {
   const cg = {};
   for (const c of CAREGIVERS) {
     const z = ZIP[c.zip];
-    const email = `${c.first.toLowerCase().replace(/[^a-z]/g, "")}.${c.last.toLowerCase().replace(/[^a-z]/g, "")}@caregiver.example`;
+    const slug = (x) => x.normalize("NFD").toLowerCase().replace(/[^a-z]/g, ""); // Lucía -> lucia
+    const email = `${slug(c.first)}.${slug(c.last)}@caregiver.example`;
     const [u] = await tx`insert into users (email, name, kind) values (${email}, ${`${c.first} ${c.last}`}, 'caregiver') returning id`;
     const e164 = c.mobile ? `+1${c.mobile}` : null;
     await tx`
@@ -201,12 +202,12 @@ await sql.begin(async (tx) => {
       returning id, number`;
     return { ...r, ...s };
   };
-  const offer = async (shiftId, name, status, minutesAgo, answeredAgo) => {
+  const offer = async (shiftId, name, status, minutesAgo, answeredAgo, channels = ["sms"]) => {
     const c = cg[name];
     const [o] = await tx`
-      insert into shift_offers (shift_id, caregiver_id, status, lang, sent_by, sent_at, responded_at, created_at)
+      insert into shift_offers (shift_id, caregiver_id, status, lang, sent_by, sent_at, responded_at, created_at, channels)
       values (${shiftId}, ${c.id}, ${status}, ${c.lang}, ${m.schedulerId}, ${new Date(Date.now() - minutesAgo * 60000)},
-              ${answeredAgo == null ? null : new Date(Date.now() - answeredAgo * 60000)}, ${new Date(Date.now() - minutesAgo * 60000)})
+              ${answeredAgo == null ? null : new Date(Date.now() - answeredAgo * 60000)}, ${new Date(Date.now() - minutesAgo * 60000)}, ${channels})
       returning id`;
     return { ...c, id: o.id };
   };
@@ -248,6 +249,8 @@ await sql.begin(async (tx) => {
   const o5 = await offer(s2.id, "Tiana Brooks", "declined", 25, 15);
   await text("out", o4.e164, offerBody(o4.lang, s2), o4.id, 25);
   await text("out", o5.e164, offerBody(o5.lang, s2), o5.id, 25);
+  // Marisol got this one as an app alert, not a text: it waits in her app's Offers tab.
+  await offer(s2.id, "Marisol Acosta", "sent", 25, null, ["push"]);
   await text("in", o5.e164, "2", o5.id, 15);
 
   // 3. Open, no offers yet: the one to try sending offers on.

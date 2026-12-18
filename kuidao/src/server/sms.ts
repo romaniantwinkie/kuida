@@ -30,13 +30,15 @@ export type SendResult = { ok: true; sid: string | null } | { ok: false; reason:
  * Sends one text and records it. Never texts a number that sent STOP.
  * Replies to an inbound text go back as TwiML instead (see logSms).
  */
-export async function sendSms(phone: string, body: string, opts: { offerId?: string } = {}): Promise<SendResult> {
+export async function sendSms(phone: string, body: string, opts: { offerId?: string; logBody?: string } = {}): Promise<SendResult> {
+  // logBody replaces the stored copy, so a sign-in code never sits in the message log.
+  const stored = opts.logBody ?? body;
   const [blocked] = await sql`select 1 from sms_suppressions where phone = ${phone}`;
   if (blocked) return { ok: false, reason: "suppressed" };
 
   if (!SMS_LIVE) {
     console.log(`[sms] (not sent, no Twilio keys) to ${phone.slice(0, -4)}••••: ${body}`);
-    await logSms("out", phone, body, { offerId: opts.offerId, status: "simulated" });
+    await logSms("out", phone, stored, { offerId: opts.offerId, status: "simulated" });
     return { ok: true, sid: null };
   }
 
@@ -51,13 +53,13 @@ export async function sendSms(phone: string, body: string, opts: { offerId?: str
     });
     const data = (await res.json().catch(() => ({}))) as { sid?: string; status?: string; code?: number; message?: string };
     if (!res.ok || !data.sid) {
-      await logSms("out", phone, body, { offerId: opts.offerId, status: "failed", errorCode: data.code ? String(data.code) : String(res.status) });
+      await logSms("out", phone, stored, { offerId: opts.offerId, status: "failed", errorCode: data.code ? String(data.code) : String(res.status) });
       return { ok: false, reason: "failed", error: data.message ?? `Twilio answered ${res.status}` };
     }
-    await logSms("out", phone, body, { offerId: opts.offerId, status: data.status ?? "queued", sid: data.sid });
+    await logSms("out", phone, stored, { offerId: opts.offerId, status: data.status ?? "queued", sid: data.sid });
     return { ok: true, sid: data.sid };
   } catch (e) {
-    await logSms("out", phone, body, { offerId: opts.offerId, status: "failed", errorCode: "network" });
+    await logSms("out", phone, stored, { offerId: opts.offerId, status: "failed", errorCode: "network" });
     return { ok: false, reason: "failed", error: (e as Error).message };
   }
 }
