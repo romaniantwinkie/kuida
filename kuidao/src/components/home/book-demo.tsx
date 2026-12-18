@@ -20,13 +20,17 @@ function easternInstant(ymd: string, hhmm: string) {
   return new Date(guess.getTime() - (asEastern - guess.getTime()));
 }
 
+/** Days the office is closed (MM-DD), so nobody books a demo on a holiday. */
+const OFFICE_CLOSED = ["01-01", "07-04", "12-24", "12-25", "12-31"];
+
 function businessDays(n: number) {
   const out: string[] = [];
   const d = new Date();
   d.setDate(d.getDate() + 1);
   while (out.length < n) {
     const wd = d.getDay();
-    if (wd !== 0 && wd !== 6) out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    const md = `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (wd !== 0 && wd !== 6 && !OFFICE_CLOSED.includes(md)) out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
     d.setDate(d.getDate() + 1);
   }
   return out;
