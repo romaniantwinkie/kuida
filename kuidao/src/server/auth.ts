@@ -92,6 +92,12 @@ export async function requireAgency() {
   return s as Session & { agency: NonNullable<Session["agency"]> };
 }
 
+export async function requireAdmin() {
+  const s = await getSession();
+  if (!s || s.user.kind !== "admin") redirect("/sign-in");
+  return s;
+}
+
 export async function requireCaregiver() {
   const s = await getSession();
   if (!s || s.user.kind !== "caregiver") redirect("/caregivers/sign-in");

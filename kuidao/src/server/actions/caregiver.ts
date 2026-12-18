@@ -6,6 +6,8 @@ import { LANGUAGES, ROLES, SLOTS } from "@/lib/catalog";
 import { requireCaregiver } from "../auth";
 import { sql } from "../db";
 import { zipInfo } from "../geo";
+import { optInFromWeb, optOutFromWeb } from "../offers";
+import { toE164 } from "../sms-core";
 import type { Result } from "./auth";
 
 const Profile = z.object({
@@ -30,6 +32,7 @@ const FIELD_ERR: Record<string, [string, string]> = {
   zip: ["Enter your 5-digit ZIP code.", "Escribe tu código postal de 5 números."],
   languages: ["Pick at least one language.", "Elige al menos un idioma."],
   photo: ["That photo is too large. Try another one.", "Esa foto es muy grande. Prueba otra."],
+  mobile: ["Enter a 10-digit US mobile number.", "Escribe un número de celular de EE. UU. de 10 dígitos."],
 };
 
 export async function saveProfile(input: ProfileInput): Promise<Result> {
@@ -41,7 +44,15 @@ export async function saveProfile(input: ProfileInput): Promise<Result> {
     return { ok: false, field: f, error: (FIELD_ERR[f] ?? ["Check the highlighted field.", "Revisa el campo marcado."])[es ? 1 : 0] };
   }
   const d = p.data;
+  const e164 = toE164(d.mobile);
+  if (d.mobile && !e164) return { ok: false, field: "mobile", error: FIELD_ERR.mobile[es ? 1 : 0] };
   const z5 = await zipInfo(d.zip);
+  // A new number hasn't agreed to texts, so texting stops until they opt in again for it.
+  await sql`
+    update caregiver_profiles set
+      sms_status = case when sms_status = 'opted_in' and mobile_e164 is distinct from ${e164} then 'none' else sms_status end,
+      mobile_e164 = ${e164}
+    where user_id = ${s.user.id}`;
   await sql`
     update caregiver_profiles set first_name = ${d.firstName}, last_name = ${d.lastName}, mobile = ${d.mobile || null}, zip = ${d.zip},
       city = coalesce(${z5 ? `${z5.city}, ${z5.stateAbbr}` : null}, case when zip = ${d.zip} then city end),
@@ -57,6 +68,21 @@ export async function saveProfile(input: ProfileInput): Promise<Result> {
 export async function setVisible(visible: boolean): Promise<Result> {
   const s = await requireCaregiver();
   await sql`update caregiver_profiles set visible = ${visible}, updated_at = now() where user_id = ${s.user.id}`;
+  revalidatePath("/c");
+  return { ok: true };
+}
+
+/** Texts on or off. On records the exact consent wording shown and sends the opt-in confirmation text. */
+export async function setTextOffers(input: { on: boolean; es?: boolean }): Promise<Result> {
+  const s = await requireCaregiver();
+  const es = Boolean(input.es);
+  if (!input.on) {
+    await optOutFromWeb(s.user.id);
+    revalidatePath("/c");
+    return { ok: true };
+  }
+  const r = await optInFromWeb(s.user.id, es ? "es" : "en");
+  if (!r.ok) return { ok: false, field: "mobile", error: FIELD_ERR.mobile[es ? 1 : 0] };
   revalidatePath("/c");
   return { ok: true };
 }

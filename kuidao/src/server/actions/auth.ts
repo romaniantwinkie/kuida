@@ -7,6 +7,8 @@ import { PLANS } from "@/lib/product";
 import { endSession, sendLoginCode, verifyLoginCode } from "../auth";
 import { sql } from "../db";
 import { stateTimezone, zipInfo } from "../geo";
+import { optInFromWeb } from "../offers";
+import { toE164 } from "../sms-core";
 
 export type Result = { ok: true } | { ok: false; error: string; field?: string };
 
@@ -90,6 +92,8 @@ const CaregiverInput = z.object({
   days: z.array(z.number().int().min(0).max(6)),
   slots: z.array(z.enum(SLOTS.map((s) => s.id) as [string, ...string[]])),
   photo: z.string().max(90_000).startsWith("data:image/jpeg;base64,").optional().nullable(),
+  /** The optional, unticked texting checkbox. True only when the caregiver ticked it. */
+  smsConsent: z.boolean().optional(),
   es: z.boolean().optional(),
 });
 
@@ -98,14 +102,16 @@ export async function signupCaregiver(input: z.input<typeof CaregiverInput>): Pr
   const es = Boolean(input.es);
   if (!p.success) return { ok: false, field: p.error.issues[0]?.path[0] as string, error: es ? "Revisa el campo marcado e inténtalo de nuevo." : "Check the highlighted field and try again." };
   const d = p.data;
+  const e164 = toE164(d.mobile);
+  if (d.mobile && !e164) return { ok: false, field: "mobile", error: es ? "Escribe un número de celular de EE. UU. de 10 dígitos." : "Enter a 10-digit US mobile number." };
   const [exists] = await sql`select 1 from users where email = ${d.email}`;
   if (exists) return { ok: false, field: "email", error: es ? "Ese correo ya tiene cuenta. Entra con él." : "This email already has a Cercana account. Log in instead." };
   const z5 = await zipInfo(d.zip);
   await sql.begin(async (tx) => {
     const [u] = await tx<{ id: string }[]>`insert into users (email, name, kind) values (${d.email}, ${`${d.firstName} ${d.lastName}`}, 'caregiver') returning id`;
     await tx`
-      insert into caregiver_profiles (user_id, first_name, last_name, mobile, zip, city, location, role, languages, days, slots, photo)
-      values (${u.id}, ${d.firstName}, ${d.lastName}, ${d.mobile || null}, ${d.zip}, ${z5 ? `${z5.city}, ${z5.stateAbbr}` : null},
+      insert into caregiver_profiles (user_id, first_name, last_name, mobile, mobile_e164, sms_lang, zip, city, location, role, languages, days, slots, photo)
+      values (${u.id}, ${d.firstName}, ${d.lastName}, ${d.mobile || null}, ${e164}, ${es ? "es" : "en"}, ${d.zip}, ${z5 ? `${z5.city}, ${z5.stateAbbr}` : null},
               ${z5 ? tx`st_makepoint(${z5.lng}, ${z5.lat})::geography` : null}, ${d.role}, ${d.languages}, ${d.days}, ${d.slots}, ${d.photo ?? null})`;
     // Invited from an agency's roster with this email: link the roster entry and connect them with that agency.
     const linked = await tx<{ agencyId: string }[]>`
@@ -115,6 +121,10 @@ export async function signupCaregiver(input: z.input<typeof CaregiverInput>): Pr
                on conflict (agency_id, caregiver_id) do update set status = 'connected', responded_at = now()`;
     }
   });
+  if (d.smsConsent && e164) {
+    const [u] = await sql<{ id: string }[]>`select id from users where email = ${d.email}`;
+    await optInFromWeb(u.id, es ? "es" : "en");
+  }
   await sendLoginCode(d.email, es);
   return { ok: true };
 }

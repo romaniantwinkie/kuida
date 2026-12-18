@@ -6,6 +6,7 @@ import { LANGUAGES, ROLES, SKILLS } from "@/lib/catalog";
 import { requireAgency } from "../auth";
 import { audit, sql } from "../db";
 import { zipInfo } from "../geo";
+import { closeOpenOffers } from "../offers";
 import { sendMail } from "../mail";
 import type { Result } from "./auth";
 
@@ -80,8 +81,13 @@ export async function setShiftStatus(id: string, status: "open" | "filled" | "ca
   const s = await requireAgency();
   if (!["open", "filled", "cancelled"].includes(status)) return { ok: false, error: "Unknown status." };
   const rows = await sql<{ number: number }[]>`
-    update shifts set status = ${status}, updated_at = now() where id = ${id} and agency_id = ${s.agency.id} returning number`;
+    update shifts set status = ${status}, updated_at = now(),
+      filled_by = case when ${status} = 'filled' then filled_by end,
+      filled_at = case when ${status} = 'filled' then coalesce(filled_at, now()) end,
+      filled_via = case when ${status} = 'filled' then coalesce(filled_via, 'manual') end
+    where id = ${id} and agency_id = ${s.agency.id} returning number`;
   if (!rows.length) return { ok: false, error: "We couldn't find that shift." };
+  await closeOpenOffers(id, { reopened: status !== "filled" }); // texts already sent can no longer be accepted
   await audit(`shift.${status}`, { shift: rows[0].number }, { agencyId: s.agency.id, userId: s.user.id });
   revalidatePath("/app", "layout");
   return { ok: true };
