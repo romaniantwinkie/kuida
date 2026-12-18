@@ -16,7 +16,7 @@ export function PricingCards() {
         >
           {p.highlight && (
             <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-brand-ink">
-              Most popular
+              Recommended
             </span>
           )}
           <h3 className="font-display text-2xl">{p.name}</h3>
@@ -38,11 +38,11 @@ export function PricingCards() {
             ))}
           </ul>
           <ButtonLink
-            href={p.monthly ? `/signup/agency?plan=${p.id}` : "/signup/agency?plan=network"}
+            href={p.monthly ? `/signup/agency?plan=${p.id}` : "/#demo"}
             variant={p.highlight ? "primary" : "secondary"}
             className="mt-8"
           >
-            {p.monthly ? `Start free on ${p.name}` : "Talk to sales"}
+            {p.monthly ? `Start free on ${p.name}` : "Book a demo"}
           </ButtonLink>
         </article>
       ))}

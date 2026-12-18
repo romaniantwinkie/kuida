@@ -34,9 +34,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-5">
         <div className="md:col-span-2">
           <Logo href={audience === "caregiver" ? "/caregivers" : "/"} />
-          <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">{LEGAL_LINE}</p>
-          <p className="mt-3 text-xs text-muted">
-            {audience === "caregiver" ? t({ en: "Free for caregivers, always.", es: "Gratis para cuidadores, siempre." }) : "Built for licensed home care agencies in all 50 states."}
+          <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">
+            {audience === "caregiver" ? t({ en: "Free for caregivers, always.", es: "Gratis para cuidadores, siempre." }) : LEGAL_LINE}
           </p>
         </div>
         {COLS[audience].map((c) => (
