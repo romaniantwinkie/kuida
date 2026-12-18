@@ -88,7 +88,7 @@ export async function sendOffers(agencyId: string, userId: string, shiftId: stri
       where shift_offers.status in ('closed', 'failed')
       returning id`;
     if (!offer) { skipped.push({ caregiverId: r.caregiverId, reason: "already-offered" }); continue; }
-    const res = await sendSms(r.mobileE164!, offerText(r.smsLang, shift), { offerId: offer.id });
+    const res = await sendSms(r.mobileE164!, offerText(r.smsLang, { ...shift, timeZone: shift.timezone }), { offerId: offer.id });
     if (res.ok) {
       await sql`update shift_offers set status = 'sent', sent_at = now() where id = ${offer.id}`;
       sent.push(r.caregiverId);
