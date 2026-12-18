@@ -26,6 +26,12 @@ node --env-file=.env.local scripts/migrate.mjs
 npm run dev        # login codes appear at http://localhost:8025
 ```
 
+**Demo data:** `node --env-file=.env.local scripts/seed-demo.mjs` fills the database with made-up agencies (one approved, one
+waiting for its license check, one suspended), ten caregivers, connections, shifts in every status and text offers with
+their simulated texts. Names are invented, emails use `.example` and phones `555-01xx`, so nothing reaches a real person.
+`--reset` replaces it and `--remove` takes it out. Sign in as any demo account with `node scripts/admin.mjs code <email>`.
+In the container: `docker compose exec -e ALLOW_DEMO_SEED=1 app node scripts/seed-demo.mjs`.
+
 What's live today:
 
 | Area | Live | Still sample data |
@@ -33,7 +39,7 @@ What's live today:
 | Accounts | Agency sign-up (office + owner), caregiver sign-up, email-code login (no passwords), log out | |
 | Agency console | Today, Shifts (add, edit, fill, cancel) with **ranked real caregivers** per shift, **Find caregivers** by address, **Roster** import + email invites, **Connect** requests, caregiver profiles with **documents vs. your checklist**, Required documents, Team | Messages, Copilot, Compliance log (marked "Sample data") |
 | Caregiver app | Profile, availability, visibility, **connect requests**, **encrypted document vault** (upload, share per agency for 30 days, view log, requests) | Shift offers by text (needs Twilio) |
-| Admin | `node scripts/admin.mjs list / approve / suspend` | Admin panel |
+| Admin | `node scripts/admin.mjs list / check / approve / suspend / history / code` | Admin panel |
 
 **Homepage and UI details (Nov 2026):** hero timeline (call-out → offers → filled), live status line, founding-offer ticker counting real
 spots, numbered sections, *Post · Match · Fill*, a sample compliance record, "No patient data. Ever.", six short product clips

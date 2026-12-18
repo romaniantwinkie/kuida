@@ -25,12 +25,12 @@ test("keywords", () => {
 });
 
 test("offer wording matches the 10DLC samples", () => {
-  const f = { agency: "Alfa Nursing", startsAt: new Date("2026-12-23T12:00:00Z"), endsAt: new Date("2026-12-23T20:00:00Z"),
+  const f = { agency: "Mangrove Lane Home Care", startsAt: new Date("2026-12-23T12:00:00Z"), endsAt: new Date("2026-12-23T20:00:00Z"),
     timeZone: "America/New_York", area: "Little Havana", zip: "33135", role: "HHA", payMin: 18, payMax: 18 };
-  assert.equal(offerText("en", f), "Cercana: New shift from Alfa Nursing: Wed Dec 23, 7:00am-3:00pm, Little Havana 33135, HHA, $18/hr. Reply 1 to accept or 2 to pass. Reply STOP to opt out.");
+  assert.equal(offerText("en", f), "Cercana: New shift from Mangrove Lane Home Care: Wed Dec 23, 7:00am-3:00pm, Little Havana 33135, HHA, $18/hr. Reply 1 to accept or 2 to pass. Reply STOP to opt out.");
   const es = offerText("es", { ...f, payMax: 20.5 });
-  assert.match(es, /^Cercana: Nuevo turno de Alfa Nursing: mi(é|e) 23 dic, 7:00am-3:00pm, Little Havana 33135, HHA, \$18-20\.50\/h\. Responda 1 para aceptar o 2 para rechazar\. Responda STOP para cancelar\.$/);
-  assert.equal(wonText("en", f), "Cercana: You got the Dec 23 7:00am shift with Alfa Nursing. They will send you the visit details directly.");
+  assert.match(es, /^Cercana: Nuevo turno de Mangrove Lane Home Care: mi(é|e) 23 dic, 7:00am-3:00pm, Little Havana 33135, HHA, \$18-20\.50\/h\. Responda 1 para aceptar o 2 para rechazar\. Responda STOP para cancelar\.$/);
+  assert.equal(wonText("en", f), "Cercana: You got the Dec 23 7:00am shift with Mangrove Lane Home Care. They will send you the visit details directly.");
   assert.ok(offerText("en", f).length <= 160 * 2);
 });
 
