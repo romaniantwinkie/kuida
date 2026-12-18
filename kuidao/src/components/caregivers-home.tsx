@@ -32,7 +32,7 @@ const BENEFITS = [
   { icon: Wallet, title: { en: "Pay shown up front", es: "El pago, desde el inicio" }, body: { en: "Every offer shows the hourly range before you say yes.", es: "Cada oferta muestra el pago por hora antes de aceptar." } },
   { icon: BellRing, title: { en: "Expiry reminders", es: "Recordatorios" }, body: { en: "We text you 30 days before a credential expires.", es: "Te avisamos 30 días antes de que un documento venza." } },
   { icon: Languages, title: { en: "English and Spanish", es: "Inglés y español" }, body: { en: "Offers, the app and help in your language.", es: "Ofertas, app y ayuda en tu idioma." } },
-  { icon: Smartphone, title: { en: "No app needed", es: "No necesitas la app" }, body: { en: "Everything works by text. The app is there when you want it.", es: "Todo funciona por texto. La app está ahí para cuando la necesites." } },
+  { icon: Smartphone, title: { en: "Text or app, your pick", es: "Por texto o en la app, tú eliges" }, body: { en: "Answer offers by text with no download, or add the Cercana app to your home screen and get alerts.", es: "Responde las ofertas por texto sin descargar nada, o agrega la app de Cercana a tu pantalla de inicio y recibe alertas." } },
 ];
 
 const FAQ = [
