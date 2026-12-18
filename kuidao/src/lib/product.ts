@@ -23,7 +23,7 @@ export const PLANS: Plan[] = [
     features: [
       "Ranked matches with score breakdown",
       "Map + 7-day availability search",
-      "In-app requests (one at a time)",
+      "Send requests to caregivers one at a time",
       "Bilingual caregiver app",
     ],
   },
@@ -38,7 +38,7 @@ export const PLANS: Plan[] = [
       "Everything in Search",
       "Auto outreach waves + backfill on decline",
       "Credential vault with expiry alerts",
-      "Hiring packet e-sign on the caregiver's phone",
+      "Contractor forms (W-9 and agreement) signed on the caregiver's phone",
       "Coordinator copilot + morning brief",
     ],
   },

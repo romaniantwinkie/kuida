@@ -13,7 +13,7 @@ export const SITE_NAV: Record<Audience, { href: string; label: Copy }[]> = {
     { href: "/app", label: same("Live demo") },
   ],
   caregiver: [
-    { href: "/caregivers#vault", label: { en: "Document vault", es: "Bóveda" } },
+    { href: "/caregivers#vault", label: { en: "Document vault", es: "Mis documentos" } },
     { href: "/caregivers#how", label: { en: "How it works", es: "Cómo funciona" } },
     { href: "/caregivers#pricing", label: { en: "Pricing", es: "Precio" } },
     { href: "/caregivers#faq", label: { en: "FAQ", es: "Preguntas" } },

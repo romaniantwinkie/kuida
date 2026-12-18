@@ -21,27 +21,27 @@ type Pair = { en: string; es: string };
 type Offer = { id: string; agency: string; verified: boolean; role: string; area: string; when: Pair; pay: string; miles: string; match: number; note?: Pair };
 
 const OFFERS: Offer[] = [
-  { id: "o1", agency: "Sunrise Home Health", verified: true, role: "HHA", area: "Northside", when: { en: "Tue · 8:00a – 2:00p", es: "Mar · 8:00a – 2:00p" }, pay: "$18–20/h", miles: "1.5 mi", match: 96, note: { en: "You know this client (6 visits)", es: "Ya conoces a esta clienta (6 visitas)" } },
-  { id: "o2", agency: "Bayside Care Partners", verified: true, role: "HHA", area: "Westfield", when: { en: "Tue · 5:00p – 9:00p", es: "Mar · 5:00p – 9:00p" }, pay: "$19–21/h", miles: "3.9 mi", match: 74 },
+  { id: "o1", agency: "Mangrove Lane Home Care", verified: true, role: "HHA", area: "Northside", when: { en: "Tue · 8:00a – 2:00p", es: "Mar · 8:00a – 2:00p" }, pay: "$18–20/h", miles: "1.5 mi", match: 96, note: { en: "You know this client (6 visits)", es: "Ya conoces a esta clienta (6 visitas)" } },
+  { id: "o2", agency: "Bluepalm Care Partners", verified: true, role: "HHA", area: "Westfield", when: { en: "Tue · 5:00p – 9:00p", es: "Mar · 5:00p – 9:00p" }, pay: "$19–21/h", miles: "3.9 mi", match: 74 },
 ];
 
 const OPEN_SHIFTS = [
-  { id: "x1", agency: "Sunrise Home Health", verified: true, role: "HHA", area: "Downtown", when: { en: "Wed · 8a – 12p", es: "Mié · 8a – 12p" }, pay: "$16–18/h", miles: "2.1 mi" },
-  { id: "x2", agency: "Golden Years Home Care", verified: false, role: "Companion", area: "Northside", when: { en: "Thu · 1p – 5p", es: "Jue · 1p – 5p" }, pay: "$15–17/h", miles: "0.9 mi" },
-  { id: "x3", agency: "Bayside Care Partners", verified: true, role: "HHA", area: "Southwest", when: { en: "Sat · 9a – 3p", es: "Sáb · 9a – 3p" }, pay: "$19–21/h", miles: "4.4 mi" },
-  { id: "x4", agency: "Sunrise Home Health", verified: true, role: "HHA", area: "Westfield", when: { en: "Sun · 7a – 1p", es: "Dom · 7a – 1p" }, pay: "$20–22/h", miles: "3.0 mi" },
+  { id: "x1", agency: "Mangrove Lane Home Care", verified: true, role: "HHA", area: "Downtown", when: { en: "Wed · 8a – 12p", es: "Mié · 8a – 12p" }, pay: "$16–18/h", miles: "2.1 mi" },
+  { id: "x2", agency: "Seagrape Home Health", verified: false, role: "Companion", area: "Northside", when: { en: "Thu · 1p – 5p", es: "Jue · 1p – 5p" }, pay: "$15–17/h", miles: "0.9 mi" },
+  { id: "x3", agency: "Bluepalm Care Partners", verified: true, role: "HHA", area: "Southwest", when: { en: "Sat · 9a – 3p", es: "Sáb · 9a – 3p" }, pay: "$19–21/h", miles: "4.4 mi" },
+  { id: "x4", agency: "Mangrove Lane Home Care", verified: true, role: "HHA", area: "Westfield", when: { en: "Sun · 7a – 1p", es: "Dom · 7a – 1p" }, pay: "$20–22/h", miles: "3.0 mi" },
 ];
 
 const THREADS = [
   {
     id: "t1",
-    agency: "Sunrise Home Health",
+    agency: "Mangrove Lane Home Care",
     msgs: [
       { me: false, text: { en: "Hi María, can you cover Northside #1042 Tuesday 8–2? Same routine as last week.", es: "Hola María, ¿puedes cubrir el turno Northside #1042 el martes de 8 a 2? La misma rutina de la semana pasada." } },
       { me: true, text: { en: "Yes, I can. Does she need me to bring anything?", es: "Sí, puedo. ¿Necesita que lleve algo?" } },
     ],
   },
-  { id: "t2", agency: "Bayside Care Partners", msgs: [{ me: false, text: { en: "Welcome! Your documents look great. Thank you for sharing them.", es: "¡Bienvenida! Tus documentos están perfectos. Gracias por compartirlos." } }] },
+  { id: "t2", agency: "Bluepalm Care Partners", msgs: [{ me: false, text: { en: "Welcome! Your documents look great. Thank you for sharing them.", es: "¡Bienvenida! Tus documentos están perfectos. Gracias por compartirlos." } }] },
 ];
 
 const TABS = [
@@ -49,7 +49,7 @@ const TABS = [
   { id: "shifts", label: { en: "Shifts", es: "Turnos" }, icon: CalendarDays },
   { id: "messages", label: { en: "Messages", es: "Mensajes" }, icon: MessageSquare },
   { id: "docs", label: { en: "Documents", es: "Documentos" }, icon: FileText },
-  { id: "me", label: { en: "Me", es: "Yo" }, icon: UserRound },
+  { id: "me", label: { en: "Me", es: "Mi perfil" }, icon: UserRound },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -137,7 +137,7 @@ export function CaregiverAppDemo() {
                           <AgencyName name={o.agency} verified={o.verified} />
                         </p>
                         {a === "yes" && <Badge tone="ok">{t({ en: "Interested", es: "Te interesa" })}</Badge>}
-                        {a === "no" && <Badge>{t({ en: "Passed", es: "Pasaste" })}</Badge>}
+                        {a === "no" && <Badge>{t({ en: "Passed", es: "No te interesó" })}</Badge>}
                       </div>
                       <p className="mt-2 text-xl font-semibold">
                         {o.role} · {o.area} <span className="text-sm font-medium text-brand">{o.match}% match</span>
@@ -160,14 +160,14 @@ export function CaregiverAppDemo() {
                             <Check className="size-4" /> {t({ en: "I'm interested", es: "Me interesa" })}
                           </Button>
                           <Button variant="secondary" onClick={() => setAnswers((s) => ({ ...s, [o.id]: "no" }))}>
-                            <X className="size-4" /> {t({ en: "Pass", es: "Pasar" })}
+                            <X className="size-4" /> {t({ en: "Pass", es: "No, gracias" })}
                           </Button>
                         </div>
                       ) : a === "yes" ? (
                         <p className="mt-4 rounded-xl bg-ok/10 px-3 py-2 text-sm text-ok">
                           {t({
                             en: `${o.agency} sees that you're interested. If they'd like to move forward, they'll message you here. Your number stays private.`,
-                            es: `${o.agency} ve que te interesa. Si quieren seguir, te escribirán aquí. Tu número sigue privado.`,
+                            es: `${o.agency} ve que te interesa. Si quieren seguir, te escribirán aquí. Tu número sigue siendo privado.`,
                           })}
                         </p>
                       ) : null}
@@ -197,7 +197,7 @@ export function CaregiverAppDemo() {
                     <div className="mt-3">
                       {requested.includes(s.id) ? (
                         <Badge tone="info" dot>
-                          {t({ en: "Requested · waiting for agency", es: "Pedido · esperando a la agencia" })}
+                          {t({ en: "Requested · waiting for agency", es: "Solicitado · esperando a la agencia" })}
                         </Badge>
                       ) : (
                         <Button
@@ -294,8 +294,8 @@ export function CaregiverAppDemo() {
               <div className="mt-6 rounded-3xl border border-line bg-surface p-5 shadow-card">
                 <p className="text-sm text-muted">{t({ en: "Estimated this week", es: "Estimado esta semana" })}</p>
                 <p className="text-4xl font-semibold">$532.00</p>
-                <p className="mt-1 text-sm text-muted">28 h · Sunrise Home Health</p>
-                <p className="mt-3 text-xs text-muted">{t({ en: "The agency pays you directly. This is your record.", es: "La agencia te paga directamente. Esto es tu registro." })}</p>
+                <p className="mt-1 text-sm text-muted">28 h · Mangrove Lane Home Care</p>
+                <p className="mt-3 text-xs text-muted">{t({ en: "The agency pays you directly. This is your record.", es: "La agencia te paga directamente. Esto es solo para tu control." })}</p>
               </div>
 
               <h2 className="mt-8 text-sm font-semibold">{t({ en: "Settings", es: "Ajustes" })}</h2>

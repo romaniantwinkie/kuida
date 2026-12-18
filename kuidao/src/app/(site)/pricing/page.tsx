@@ -13,7 +13,7 @@ const ROWS: Array<[string, boolean | string, boolean | string, boolean | string]
   ["Credential guardrails", "Flags only", true, true],
   ["Coordinator copilot", false, true, true],
   ["Morning brief", false, true, true],
-  ["Hiring packet e-sign", false, true, true],
+  ["Contractor forms signed on the phone", false, true, true],
   ["Shared roster across locations", false, false, true],
 ];
 
