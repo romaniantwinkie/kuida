@@ -23,9 +23,9 @@ export const DEFAULT_DOCUMENTS: DocDef[] = [
   { key: "vehicle_insurance", en: "Vehicle insurance", es: "Seguro de vehículo", expires: true },
   { key: "vehicle_registration", en: "Vehicle registration", es: "Registro del vehículo", expires: true },
   { key: "liability_insurance", en: "Liability insurance", es: "Seguro de responsabilidad (liability)", expires: true },
-  { key: "bank_info", en: "Bank account in your name (account and routing number)", es: "Información bancaria a su nombre (número de cuenta y ruta)", sensitive: true },
-  { key: "inservice_12h", en: "12 hours of in-service training (HIV/AIDS required)", es: "12 horas de in-services (HIV/AIDS requerido)", expires: true },
-  { key: "adrd", en: "ADRD Alzheimer's training (Elder Affairs)", es: "Training de Alzheimer's ADRD (Elder Affairs)" },
+  { key: "bank_info", en: "Bank account in your name (account and routing number)", es: "Cuenta bancaria a tu nombre (número de cuenta y de ruta)", sensitive: true },
+  { key: "inservice_12h", en: "12 hours of in-service training (HIV/AIDS required)", es: "12 horas de in-service (incluye HIV/SIDA)", expires: true },
+  { key: "adrd", en: "ADRD Alzheimer's training (Elder Affairs)", es: "Curso de Alzheimer ADRD (Elder Affairs)" },
 ];
 
 /** Common extras an agency can add with one tap. */

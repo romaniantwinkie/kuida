@@ -72,7 +72,7 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
                   {p.visible
                     ? p.nearbyAgencies > 0
                       ? t({ en: `${p.nearbyAgencies} verified agencies within ${p.radiusMiles} mi.`, es: `${p.nearbyAgencies} agencias verificadas a ${p.radiusMiles} mi o menos.` })
-                      : t({ en: `No verified agencies within ${p.radiusMiles} mi yet. We'll email you when one joins.`, es: `Aún no hay agencias verificadas a ${p.radiusMiles} mi. Te avisamos por correo cuando se una una.` })
+                      : t({ en: `No verified agencies within ${p.radiusMiles} mi yet. We'll email you when one joins.`, es: `Aún no hay agencias verificadas a ${p.radiusMiles} mi. Te avisamos por correo cuando alguna se una.` })
                     : t({ en: "No agency can find you or send you shifts.", es: "Ninguna agencia te encuentra ni te envía turnos." })}
                 </p>
               </div>
@@ -160,7 +160,7 @@ export function LiveCaregiverHome({ profile: p, cardUrl, connections, vault, doc
                 languages: p.languages.map((l) => (es ? LANGUAGE_ES[l] ?? l : l)),
                 area: `${p.city ?? p.zip} · ${p.radiusMiles} mi`,
                 availability: `${days} · ${slots || t({ en: "times not set", es: "sin horario" })}`,
-                docs: [{ name: t({ en: `${docCount} documents in your vault`, es: `${docCount} documentos en tu bóveda` }), ok: docCount > 0, note: t({ en: "private", es: "privados" }) }],
+                docs: [{ name: t({ en: `${docCount} documents in your vault`, es: `${docCount} documentos guardados` }), ok: docCount > 0, note: t({ en: "private", es: "privados" }) }],
                 qrText: cardUrl,
               }}
             />
