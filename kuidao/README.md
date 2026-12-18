@@ -26,14 +26,22 @@ node --env-file=.env.local scripts/migrate.mjs
 npm run dev        # login codes appear at http://localhost:8025
 ```
 
+**Demo data:** `node --env-file=.env.local scripts/seed-demo.mjs` fills the database with made-up agencies (one approved, one
+waiting for its license check, one suspended), ten caregivers, connections, shifts in every status and text offers with
+their simulated texts. Names are invented, emails use `.example` and phones `555-01xx`, so nothing reaches a real person.
+`--reset` replaces it and `--remove` takes it out. Sign in as any demo account with `node scripts/admin.mjs code <email>`.
+In the container: `docker compose exec -e ALLOW_DEMO_SEED=1 app node scripts/seed-demo.mjs`.
+
 What's live today:
 
 | Area | Live | Still sample data |
 |---|---|---|
 | Accounts | Agency sign-up (office + owner), caregiver sign-up, email-code login (no passwords), log out | |
 | Agency console | Today, Shifts (add, edit, fill, cancel) with **ranked real caregivers** per shift, **Find caregivers** by address, **Roster** import + email invites, **Connect** requests, caregiver profiles with **documents vs. your checklist**, Required documents, Team | Messages, Copilot, Compliance log (marked "Sample data") |
-| Caregiver app | Profile, availability, visibility, **connect requests**, **encrypted document vault** (upload, share per agency for 30 days, view log, requests) | Shift offers by text (needs Twilio) |
-| Admin | `node scripts/admin.mjs list / approve / suspend` | Admin panel |
+| Caregiver app | Profile, availability, visibility, **connect requests**, **encrypted document vault** (upload, share per agency for 30 days, view log, requests), **shift offers by text and app alert**, accept or pass in the app (`myOffers`, `respondToOffer`), **sign-in by texted code** (`requestPhoneCode`, `verifyPhoneCode`), app alerts (`savePushSubscription`) | Offers and alerts screens |
+| Billing | Plans with the founding offer (first 50 agencies get 6 months free, claimed in the database), Stripe Checkout and webhooks when `STRIPE_SECRET_KEY` is set, instant demo subscriptions when it isn't | Billing screen |
+| Compliance | Real log from the audit trail (`src/server/compliance.ts`), CSV at `/api/compliance/export` | Compliance screen still shows sample rows |
+| Admin | `node scripts/admin.mjs list / check / approve / suspend / history / code`; `adminOverview()` and `licenseHistory()` for an admin page; admins sign in to `/admin` | Admin page |
 
 **Homepage and UI details (Nov 2026):** hero timeline (call-out → offers → filled), live status line, founding-offer ticker counting real
 spots, numbered sections, *Post · Match · Fill*, a sample compliance record, "No patient data. Ever.", six short product clips
@@ -47,6 +55,18 @@ sliding switches, "saved automatically" drafts, and a "who's editing this shift"
 **Privacy by design:** Cercana stores no client (patient) data. A shift holds the neighborhood, ZIP, time, role and pay.
 Locations are rounded to ~1 km. The agency gives the visit address to the confirmed caregiver itself.
 Server code lives in `src/server/` (database, sessions, email, server actions); the schema is `db/migrations/`.
+
+## Caregiver phone app
+
+Agencies work at a computer; caregivers work from their phones. The backend treats the caregiver side as an app:
+
+- **Alerts beside texts.** An offer goes out by text (if the caregiver opted in) and as an app alert (if they turned alerts on). A caregiver with either can get offers; one with neither is held back as `no-texts`. Every open offer also waits in the app. `shift_offers.channels` records how each one went: `sms`, `push`, or `app` (shown in the app when the alert couldn't be delivered).
+- **Answer in the app.** `respondToOffer({ offerId, accept })` uses the same first-yes-wins lock as a text reply, so a tap and a text at the same moment can't both win. The agency gets the same email, saying it was accepted in the app.
+- **Web Push, no library.** `src/server/push-core.ts` encrypts with aes128gcm (RFC 8291, checked against the RFC test vector) and signs with VAPID (RFC 8292). Make keys once with `node scripts/admin.mjs vapid`. Without keys, alerts are logged instead of sent.
+- **Sign-in by text.** `requestPhoneCode({ mobile })` texts a 6-digit code to a caregiver's mobile; the text ends in the WebOTP line so phones offer to fill it in. The code never lands in the message log. Caregiver sessions last 180 days and renew as they use the app; agency sessions stay at 30.
+- **The service worker** gets `{ title, body, url, tag }` as JSON in each push. Show it with `showNotification(title, { body, tag, data: { url } })` and open `url` on click.
+
+Alerts follow the browser's push rules: Android Chrome supports them in the browser; iPhone needs iOS 16.4+ and the app added to the Home Screen. Wrapped as a store app later, the same endpoints work.
 
 ## What's inside
 
