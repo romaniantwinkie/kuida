@@ -18,8 +18,20 @@ const ROWS: Array<[string, boolean | string, boolean | string, boolean | string]
 ];
 
 function Cell({ v }: { v: boolean | string }) {
-  if (v === true) return <Check className="mx-auto size-4 text-brand" />;
-  if (v === false) return <Minus className="mx-auto size-4 text-muted/50" />;
+  if (v === true)
+    return (
+      <>
+        <Check aria-hidden="true" className="mx-auto size-4 text-brand" />
+        <span className="sr-only">Included</span>
+      </>
+    );
+  if (v === false)
+    return (
+      <>
+        <Minus aria-hidden="true" className="mx-auto size-4 text-muted" />
+        <span className="sr-only">Not included</span>
+      </>
+    );
   return <span className="text-xs">{v}</span>;
 }
 
