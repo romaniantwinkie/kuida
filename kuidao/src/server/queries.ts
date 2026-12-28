@@ -116,7 +116,7 @@ export async function getShift(agencyId: string, tz: string, id: string) {
   return s ?? null;
 }
 
-export type CaregiverConnection = { agencyId: string; agency: string; city: string | null; verified: boolean; status: "requested" | "connected" | "declined"; shift: string | null; at: Date };
+export type CaregiverConnection = { agencyId: string; agency: string; city: string | null; verified: boolean; status: "requested" | "connected" | "declined"; shift: string | null; unread: number; at: Date };
 
 /** Agencies that asked to connect with this caregiver, or already did. */
 export async function connectionsForCaregiver(userId: string) {
@@ -124,6 +124,7 @@ export async function connectionsForCaregiver(userId: string) {
     select a.id as agency_id, a.name as agency, a.city, a.status = 'approved' as verified, c.status,
       (select s.role || ' · ' || s.area || ' · ' || to_char(s.starts_at at time zone a.timezone, 'Dy Mon FMDD, FMHH12:MIam')
          from shifts s where s.id = c.shift_id) as shift,
+      (select count(*)::int from messages m where m.agency_id = c.agency_id and m.caregiver_id = c.caregiver_id and m.sender = 'agency' and m.read_at is null) as unread,
       coalesce(c.responded_at, c.created_at) as at
     from connections c join agencies a on a.id = c.agency_id
     where c.caregiver_id = ${userId} and c.status <> 'declined'

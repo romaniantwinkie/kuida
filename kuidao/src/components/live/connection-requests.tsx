@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useTransition } from "react";
-import { Building2, Handshake, ShieldCheck } from "lucide-react";
+import { Building2, Handshake, MessageSquare, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -67,10 +68,18 @@ export function ConnectionRequests({ items }: { items: CaregiverConnection[] }) 
           </li>
         ))}
         {connected.map((c) => (
-          <li key={c.agencyId} className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
-            <Building2 className="size-4 text-muted" />
-            <span className="min-w-0 flex-1 text-sm font-medium">{c.agency}</span>
-            <Badge tone="ok">{t({ en: "Connected", es: "Conectada" })}</Badge>
+          <li key={c.agencyId} className="rounded-2xl border border-line px-4 pb-1 pt-3">
+            <div className="flex items-center gap-3">
+              <Building2 className="size-4 text-muted" />
+              <span className="min-w-0 flex-1 text-sm font-medium">{c.agency}</span>
+              <Badge tone="ok">{t({ en: "Connected", es: "Conectada" })}</Badge>
+            </div>
+            <Link href={`/c/messages?with=${c.agencyId}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline">
+              <MessageSquare className="size-4" />
+              {c.unread > 0
+                ? t({ en: `Read ${c.unread} new ${c.unread === 1 ? "message" : "messages"}`, es: c.unread === 1 ? "Leer 1 mensaje nuevo" : `Leer ${c.unread} mensajes nuevos` })
+                : t({ en: "Open messages", es: "Abrir mensajes" })}
+            </Link>
           </li>
         ))}
       </ul>

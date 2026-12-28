@@ -129,6 +129,7 @@ Browser end-to-end tests (need Node, Playwright and `docker exec` access to the 
 ```bash
 BASE=http://<server>:<port> MAIL=http://<server>:8025 DB_CONTAINER=cercana-db-1 node tests/e2e-batch2.cjs
 BASE=http://<server>:<port> MAIL=http://<server>:8025 DB_CONTAINER=cercana-db-1 node tests/e2e-live.cjs
+BASE=http://<server>:<port> MAIL=http://<server>:8025 DB_CONTAINER=cercana-db-1 node tests/e2e-messages.cjs
 ```
 
 They create their own test accounts with `@example.test` emails.
