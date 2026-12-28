@@ -3,74 +3,312 @@
   "scenes": [
    [
     0.0,
-    3.2
+    3.4
    ],
    [
-    3.2,
-    10.65
+    3.4,
+    8.52
    ],
    [
-    10.65,
-    17.05
+    8.52,
+    14.72
    ],
    [
-    17.05,
-    20.65
+    14.72,
+    21.98
    ],
    [
-    20.65,
-    25.05
+    21.98,
+    27.58
    ],
    [
-    25.05,
-    30.65
+    27.58,
+    35.01
+   ],
+   [
+    35.01,
+    40.41
    ]
   ],
   "vo": [
-   0.4,
-   3.6,
-   11.05,
-   17.45,
-   21.05,
-   25.45
+   0.45,
+   3.85,
+   8.97,
+   15.17,
+   22.43,
+   28.03,
+   35.46
   ],
-  "total": 30.65
+  "cues": [
+   [
+    0.45,
+    1.4,
+    "Meet Cercana."
+   ],
+   [
+    3.85,
+    5.22,
+    "When a caregiver calls out,"
+   ],
+   [
+    5.56,
+    7.77,
+    "you're usually stuck with the same short list."
+   ],
+   [
+    8.97,
+    13.66,
+    "Cercana reaches verified caregivers nearby, who aren't on your roster yet."
+   ],
+   [
+    15.17,
+    18.22,
+    "The best matches get a text, in English or Spanish."
+   ],
+   [
+    18.56,
+    21.23,
+    "If they're interested, they just reply one."
+   ],
+   [
+    22.43,
+    24.75,
+    "Within minutes, you'll see who's interested."
+   ],
+   [
+    25.09,
+    26.6,
+    "And you choose who to talk to."
+   ],
+   [
+    28.03,
+    31.19,
+    "You still hire and schedule, the way you always have."
+   ],
+   [
+    31.53,
+    34.26,
+    "We just help you find the right person, faster."
+   ],
+   [
+    35.46,
+    36.21,
+    "Cercana."
+   ],
+   [
+    36.55,
+    38.19,
+    "Shifts covered, close by."
+   ]
+  ],
+  "total": 40.41
  },
  "caregiver": {
   "scenes": [
    [
     0.0,
-    3.2
+    3.4
    ],
    [
-    3.2,
-    9.2
+    3.4,
+    10.08
    ],
    [
-    9.2,
-    15.86
+    10.08,
+    18.1
    ],
    [
-    15.86,
-    20.5
+    18.1,
+    22.9
    ],
    [
-    20.5,
-    27.42
+    22.9,
+    28.16
    ],
    [
-    27.42,
-    33.02
+    28.16,
+    31.51
+   ],
+   [
+    31.51,
+    36.91
    ]
   ],
   "vo": [
-   0.4,
-   3.6,
-   9.6,
-   16.26,
-   20.9,
-   27.82
+   0.45,
+   3.85,
+   10.53,
+   18.55,
+   23.35,
+   28.61,
+   31.96
   ],
-  "total": 33.02
+  "cues": [
+   [
+    0.45,
+    1.4,
+    "Meet Cercana."
+   ],
+   [
+    3.85,
+    7.43,
+    "Make one profile, and agencies in your area can find you."
+   ],
+   [
+    7.77,
+    9.33,
+    "No applying one by one."
+   ],
+   [
+    10.53,
+    14.95,
+    "When a shift fits, you get a text, with the pay and the distance right there."
+   ],
+   [
+    15.29,
+    17.35,
+    "Interested? Just reply one."
+   ],
+   [
+    18.55,
+    20.12,
+    "The agency reaches out."
+   ],
+   [
+    20.46,
+    22.09,
+    "And you decide what works for you."
+   ],
+   [
+    23.35,
+    25.03,
+    "Your phone number stays private."
+   ],
+   [
+    25.37,
+    27.41,
+    "And you choose who sees your documents."
+   ],
+   [
+    28.61,
+    30.76,
+    "It's free for caregivers. Always."
+   ],
+   [
+    31.96,
+    32.71,
+    "Cercana."
+   ],
+   [
+    33.05,
+    34.8,
+    "Join at cercana dot A I."
+   ]
+  ],
+  "total": 36.91
+ },
+ "agency-es": {
+  "scenes": [
+   [
+    0.0,
+    3.4
+   ],
+   [
+    3.4,
+    9.96
+   ],
+   [
+    9.96,
+    16.21
+   ],
+   [
+    16.21,
+    24.9
+   ],
+   [
+    24.9,
+    30.5
+   ],
+   [
+    30.5,
+    39.26
+   ],
+   [
+    39.26,
+    44.66
+   ]
+  ],
+  "vo": [
+   0.45,
+   3.85,
+   10.41,
+   16.66,
+   25.35,
+   30.95,
+   39.71
+  ],
+  "cues": [
+   [
+    0.45,
+    1.59,
+    "Conozca Cercana."
+   ],
+   [
+    3.85,
+    6.15,
+    "Cuando un cuidador avisa que no puede ir,"
+   ],
+   [
+    6.49,
+    9.21,
+    "usted se queda con la misma lista de siempre."
+   ],
+   [
+    10.41,
+    15.46,
+    "Cercana llega a cuidadores verificados cerca de usted, que todav\u00eda no est\u00e1n en su lista."
+   ],
+   [
+    16.66,
+    20.73,
+    "Los m\u00e1s indicados reciben un mensaje de texto, en ingl\u00e9s o en espa\u00f1ol."
+   ],
+   [
+    21.07,
+    24.15,
+    "Si les interesa, solo responden con el n\u00famero uno."
+   ],
+   [
+    25.35,
+    27.78,
+    "En minutos, usted ve a qui\u00e9n le interesa."
+   ],
+   [
+    28.12,
+    29.7,
+    "Y elige con qui\u00e9n hablar."
+   ],
+   [
+    30.95,
+    34.06,
+    "Usted contrata y programa los turnos, como siempre."
+   ],
+   [
+    34.4,
+    38.51,
+    "Nosotros le ayudamos a encontrar a la persona indicada, m\u00e1s r\u00e1pido."
+   ],
+   [
+    39.71,
+    40.45,
+    "Cercana."
+   ],
+   [
+    40.79,
+    42.91,
+    "Turnos cubiertos, cerca de usted."
+   ]
+  ],
+  "total": 44.66
  }
 }

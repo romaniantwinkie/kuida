@@ -1,15 +1,16 @@
 # Cercana videos
 
-Two separate videos (1920×1080, 30fps, voice-over + original music). Agencies and caregivers never share a video. Both open on "Meet Cercana."
+Separate videos for agencies (English and Spanish) and caregivers (1920×1080, 30fps, voice-over, music, captions). Agencies and caregivers never share a video. All open on "Meet Cercana."
 
-- `public/brand/cercana-agency.mp4` (about 31s): Meet Cercana → your shift opens to verified caregivers nearby who aren't on your roster yet → best matches get it by text, EN/ES, first yes wins → covered within minutes → more caregivers, faster coverage, fewer calls → end card.
-- `public/brand/cercana-caregiver.mp4` (about 33s): Meet Cercana → one profile, every agency near you can see it and send shifts → offers by text with pay and distance, reply 1 → more agencies, more shifts, no applying one by one → documents and number private, free always → join free at cercana.ai.
+- `public/brand/cercana-agency.mp4` (about 40s, on the homepage): Meet Cercana → a caregiver calls out → verified caregivers nearby who aren't on your roster yet → offers by text, EN/ES → within minutes, see who's interested → you still hire and schedule → end card.
+- `public/brand/cercana-agency-es.mp4` (about 45s, on the homepage): the same video in Spanish.
+- `public/brand/cercana-caregiver.mp4` (about 37s): Meet Cercana → one profile, agencies in your area find you, no applying one by one → offers by text with pay and distance → the agency reaches out, you decide → number and documents private → free, always → end card.
+
+Keep the claims in line with the site: Cercana finds and connects. It does not hire, schedule or confirm shifts.
 
 ## How they're made
-1. **Voice-over**: `voiceover/scripts.json`, read by Kokoro (open-source, voice `af_heart`), then lightly polished with ffmpeg (EQ, gentle compression, a short quiet room, loudness normalized).
-   "Cercana" is forced to the Spanish pronunciation (`sɛɾkˈɑnə`, ser-KAH-na) every time it appears.
-   `python synth_voice.py kokoro-v1.0.onnx voices-v1.0.bin` (needs `kokoro-onnx`, `soundfile`, ffmpeg; model files from the kokoro-onnx releases). It also writes `timing.json` / `timing.js`.
-2. **Music + mix**: `python audio.py` synthesizes an original soft track and mixes it under the voice with ducking (`<vid>-mix.wav`, not committed).
-3. **Picture**: `video.html?v=agency|caregiver` is a frame-accurate timeline (`window.__render(t)`) using real app screenshots (`shots/`), a Miami basemap (`photos/map.jpg`, Esri World Light Gray Canvas) and photo portraits (`photos/`).
-   The portraits are photorealistic AI-generated faces (thispersondoesnotexist.com), so they depict no real person. Swap in licensed stock or real team photos by replacing the files with the same names.
-   `node render.mjs agency` (and `caregiver`) captures the frames with Playwright and muxes the audio with ffmpeg into `public/brand/`.
+1. **Voice**: `voiceover/scripts.json` (one list of sentences per scene), read by Kokoro (open-source; `af_bella`, American English, and `ef_dora`, Latin American Spanish). "Cercana" is always pronounced ser-KAH-na.
+   `python synth_voice.py kokoro-v1.0.onnx voices-v1.0.bin` (needs `kokoro-onnx`, `soundfile`, ffmpeg). Also writes `timing.json`, `timing.js` and the captions (`public/brand/cercana-*.vtt`).
+2. **Music + mix**: `python audio.py` (writes `<vid>-mix.wav`, not committed).
+3. **Picture**: `video.html?v=agency|agency-es|caregiver` is a frame-accurate timeline (`window.__render(t)`). `node render.mjs agency` renders the video and its poster image.
+   No photos of caregivers: people are shown as initials or icons. `shots/c-offer.png` is the caregiver app. The map is Esri World Light Gray Canvas and must keep its attribution.

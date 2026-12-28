@@ -109,7 +109,7 @@ S = Path(__file__).parent
 timing = json.load(open(S / "timing.json"))
 VO = "voiceover"
 OUTDIR = S
-for vid in ("agency", "caregiver"):
+for vid in timing:
     DUR = timing[vid]["total"]
     mL, mR = music(DUR)
     n = int(DUR * SR)
@@ -124,7 +124,7 @@ for vid in ("agency", "caregiver"):
     envl = np.abs(voice)
     k = int(0.25 * SR); envl = np.convolve(envl, np.ones(k) / k, mode="same")
     duck = 1 - 0.65 * np.clip(envl / (envl.max() * 0.25 + 1e-9), 0, 1)
-    gain = 1.6  # music bed level
+    gain = 1.0  # music bed level, well under the voice
     L = voice + mL * duck * gain
     R = voice + mR * duck * gain
     peak = max(np.abs(L).max(), np.abs(R).max())

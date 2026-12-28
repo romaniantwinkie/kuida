@@ -1,18 +1,86 @@
 {
   "agency": [
-    "Meet Cercana.",
-    "Cercana opens your shift to verified caregivers nearby, who aren't on your roster yet. Ready to work.",
-    "The best matches get it by text, in English or Spanish. The first yes takes the shift.",
-    "Covered within minutes. Not hours.",
-    "More caregivers. Faster coverage. Fewer calls.",
-    "Cercana. Home care, covered close by."
+    [
+      "Meet Cercana."
+    ],
+    [
+      "When a caregiver calls out,",
+      "you're usually stuck with the same short list."
+    ],
+    [
+      "Cercana reaches verified caregivers nearby, who aren't on your roster yet."
+    ],
+    [
+      "The best matches get a text, in English or Spanish.",
+      "If they're interested, they just reply one."
+    ],
+    [
+      "Within minutes, you'll see who's interested.",
+      "And you choose who to talk to."
+    ],
+    [
+      "You still hire and schedule, the way you always have.",
+      "We just help you find the right person, faster."
+    ],
+    [
+      "Cercana.",
+      "Shifts covered, close by."
+    ]
   ],
   "caregiver": [
-    "Meet Cercana.",
-    "Make one profile. Every agency near you can see it, and send you shifts.",
-    "Offers come by text, with the pay and distance up front. Reply one, and the shift is yours.",
-    "More agencies. More shifts. No applying one by one.",
-    "Your documents stay private until you share them. Your number stays private too. And it's always free.",
-    "Cercana. Join free at Cercana dot A I."
+    [
+      "Meet Cercana."
+    ],
+    [
+      "Make one profile, and agencies in your area can find you.",
+      "No applying one by one."
+    ],
+    [
+      "When a shift fits, you get a text, with the pay and the distance right there.",
+      "Interested? Just reply one."
+    ],
+    [
+      "The agency reaches out.",
+      "And you decide what works for you."
+    ],
+    [
+      "Your phone number stays private.",
+      "And you choose who sees your documents."
+    ],
+    [
+      "It's free for caregivers. Always."
+    ],
+    [
+      "Cercana.",
+      "Join at cercana dot A I."
+    ]
+  ],
+  "agency-es": [
+    [
+      "Conozca Cercana."
+    ],
+    [
+      "Cuando un cuidador avisa que no puede ir,",
+      "usted se queda con la misma lista de siempre."
+    ],
+    [
+      "Cercana llega a cuidadores verificados cerca de usted, que todavía no están en su lista."
+    ],
+    [
+      "Los más indicados reciben un mensaje de texto, en inglés o en español.",
+      "Si les interesa, solo responden con el número uno."
+    ],
+    [
+      "En minutos, usted ve a quién le interesa.",
+      "Y elige con quién hablar."
+    ],
+    [
+      "Usted contrata y programa los turnos, como siempre.",
+      "Nosotros le ayudamos a encontrar a la persona indicada, más rápido."
+    ],
+    [
+      "Cercana.",
+      "Turnos cubiertos, cerca de usted."
+    ]
   ]
 }
