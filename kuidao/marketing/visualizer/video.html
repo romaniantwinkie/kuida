@@ -5,239 +5,153 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="timing.js"></script>
 <style>
-  :root { --blue:#1D4ED8; --sky:#8AB4FF; --soft:#E7EEFD; --ink:#0F141B; --muted:#5D6774; --line:#DFE3E8; --ok:#16964A; --okbg:#E3F4EA; --red:#D22C2C; }
+  :root { --bg:#F6F7F9; --blue:#1D4ED8; --soft:#E7EEFD; --ink:#0F141B; --muted:#5D6774; --line:#DFE3E8; --ok:#16964A; --okbg:#E3F4EA; --red:#D22C2C; --redbg:#FBE9E9; }
   * { box-sizing: border-box; margin: 0; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: var(--ink); background: #F3F6FB; }
-  #bg { position: absolute; inset: 0; overflow: hidden; }
-  .blob { position: absolute; border-radius: 50%; filter: blur(110px); }
-  .scene { position: absolute; inset: 0; opacity: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: var(--ink); background: var(--bg); }
+  .scene { position: absolute; inset: 0; opacity: 0; background: var(--bg); }
   .abs { position: absolute; }
-  .card { background: rgba(255,255,255,.92); border: 1px solid rgba(15,20,27,.06); border-radius: 26px; box-shadow: 0 30px 60px -30px rgba(29,78,216,.25), 0 2px 6px rgba(15,20,27,.05); }
-  .kin { font-weight: 600; letter-spacing: -0.035em; color: #1E3A7B; }
-  .pill { display: inline-flex; align-items: center; justify-content: center; height: 76px; padding: 0 40px; border-radius: 999px; font-size: 34px; font-weight: 500; white-space: nowrap; border: 2px solid rgba(29,78,216,.25); color: #5B6B8C; background: rgba(255,255,255,.55); }
-  .pill.on { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 16px 40px -16px rgba(29,78,216,.45); }
-  .orb { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 0%, #DCE8FF 35%, #8AB4FF 70%, #B9E8DC 100%); box-shadow: 0 30px 80px -20px rgba(29,78,216,.45), inset 0 0 0 10px rgba(255,255,255,.55); display: grid; place-items: center; }
+  h1 { font-size: 88px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.06; }
   .word { font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
   .dot { color: var(--blue); }
-  .shot { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 60px 120px -40px rgba(15,30,80,.45), 0 0 0 1px rgba(15,20,27,.06); background: #fff; }
-  .shot img { display: block; width: 100%; }
-  .phone { position: absolute; border-radius: 58px; padding: 14px; background: #fff; box-shadow: 0 60px 120px -40px rgba(15,30,80,.5), 0 0 0 1px rgba(15,20,27,.08); }
-  .phone img { display: block; width: 100%; border-radius: 44px; }
-  .chip { display: inline-flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 20px; background: #fff; font-size: 24px; font-weight: 500; box-shadow: 0 24px 48px -20px rgba(15,30,80,.35); white-space: nowrap; }
-  .cap { font-size: 22px; color: var(--muted); }
-  .avc { position: absolute; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 40px 80px -30px rgba(15,30,80,.45), 0 0 0 8px rgba(255,255,255,.85); }
-  .avc img { width: 100%; height: 100%; display: block; }
-  .label { position: absolute; font-size: 26px; font-weight: 600; color: #1E3A7B; text-align: center; white-space: nowrap; }
+  .sub { font-size: 38px; line-height: 1.4; color: var(--muted); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 32px; box-shadow: 0 24px 60px -30px rgba(15,20,27,.22); }
+  .round { border-radius: 50%; }
+  .pin { position: absolute; border: 7px solid #fff; border-radius: 50%; box-shadow: 0 14px 34px -10px rgba(15,20,27,.45); }
+  .tick { position: absolute; right: -6px; bottom: -2px; width: 48px; height: 48px; border-radius: 50%; background: var(--ok); border: 5px solid #fff; display: grid; place-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; height: 60px; padding: 0 28px; border-radius: 999px; font-size: 30px; font-weight: 500; white-space: nowrap; }
+  .row { display: flex; align-items: center; gap: 28px; }
+  .name { font-size: 38px; font-weight: 600; letter-spacing: -0.02em; }
+  .meta { font-size: 30px; color: var(--muted); margin-top: 4px; }
+  .in { background: #EEF0F3; border-radius: 30px; border-bottom-left-radius: 8px; padding: 26px 32px; font-size: 34px; line-height: 1.38; }
+  .out { background: var(--blue); color: #fff; border-radius: 30px; border-bottom-right-radius: 8px; padding: 20px 38px; font-size: 38px; font-weight: 600; width: fit-content; margin-left: auto; }
 </style>
 </head>
 <body>
-<div id="bg">
-  <div class="blob" id="b1" style="width:900px;height:900px;background:rgba(138,180,255,.55)"></div>
-  <div class="blob" id="b2" style="width:800px;height:800px;background:rgba(185,232,220,.6)"></div>
-  <div class="blob" id="b3" style="width:700px;height:700px;background:rgba(214,226,255,.9)"></div>
-</div>
 <div id="stage"></div>
-
 <script>
 const VID = new URLSearchParams(location.search).get("v") || "agency";
 const T = TIMING[VID];
-const $ = (s) => document.querySelector(s);
+const ES = VID.endsWith("-es"), L = (en, es) => (ES ? es : en);
+const $ = (id) => document.getElementById(id);
 const clamp = (x) => Math.max(0, Math.min(1, x));
-const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }; // ease-in-out cubic
 const eo = (x) => 1 - Math.pow(1 - clamp(x), 3);
 const P = (t, a, d) => eo((t - a) / d);
+// Fade and rise in. Everything stays until its scene cross-fades out, so no frame is empty.
+const show = (id, l, at, o = {}) => { const k = P(l, at, o.d ?? 0.55), e = $(id); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * (o.dy ?? 26)}px) scale(${1 - (1 - k) * (o.s ?? 0)})`; };
 
-// Generic enter/exit for any element: blur-to-sharp, rise, scale.
-function fx(el, l, inAt, outAt, o = {}) {
-  if (!el) return;
-  const d = o.d ?? 0.7, dy = o.dy ?? 30, blur = o.blur ?? 16, sc = o.scale ?? 0.98;
-  const pin = P(l, inAt, d), pout = outAt == null ? 0 : ease((l - outAt) / 0.5);
-  const k = pin * (1 - pout);
-  el.style.opacity = k.toFixed(3);
-  el.style.filter = `blur(${((1 - pin) * blur + pout * 10).toFixed(1)}px)`;
-  const base = o.base || "";
-  el.style.transform = `${base} translateY(${((1 - pin) * dy - pout * 20).toFixed(1)}px) scale(${(sc + (1 - sc) * pin + pout * 0.02).toFixed(4)})`;
-}
-const svgCheck = (c = "#fff", s = 64) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>`;
-const cMark = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M19.31 12.19A6.8 6.8 0 1 0 19.31 21.81" fill="none" stroke="#1D4ED8" stroke-width="3.6"/><circle cx="23.6" cy="22.4" r="2.4" fill="#1D4ED8" opacity=".55"/></svg>`;
+const avatar = (n, w) => `<div class="round" style="width:${w}px;height:${w}px;background:var(--soft);color:var(--blue);display:grid;place-items:center;flex:none;font-weight:600;font-size:${w * .36}px;letter-spacing:-.02em">${n.split(" ").map((x) => x[0]).join("")}</div>`;
+const person = (w) => `<div class="round" style="width:${w}px;height:${w}px;background:var(--soft);display:grid;place-items:center"><svg width="${w * .54}" height="${w * .54}" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></div>`;
+const check = (c, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>`;
+const bld = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M8 8h3M8 12h3M8 16h3M2 21h20"/></svg>`;
+const pill = (t, bg, c, id = "") => `<span class="pill" ${id ? `id="${id}"` : ""} style="background:${bg};color:${c}">${t}</span>`;
+const wordmark = (s) => `<span class="word" style="font-size:${s}px">cercana<span class="dot">.</span></span>`;
 
-// ---------- shared scene builders ----------
-function sceneOrb(id) {
-  return `<div class="scene" id="${id}">
-    <div class="orb abs" id="${id}o" style="left:810px;top:390px;width:300px;height:300px">${cMark(150)}</div>
-    <div class="abs word" id="${id}w" style="left:0;right:0;top:470px;text-align:center;font-size:120px;opacity:0">Meet cercana<span class="dot">.</span></div>
-  </div>`;
-}
-function renderOrb(id, l, L) {
-  const o = $("#" + id + "o"), w = $("#" + id + "w");
-  const a = P(l, 0.05, 0.8), m = ease((l - 0.9) / 0.9);
-  o.style.opacity = a * (1 - ease((l - (L - 0.5)) / 0.5));
-  o.style.transform = `translateX(${-470 * m}px) scale(${(0.6 + 0.4 * a) * (1 - 0.35 * m)}) rotate(${(1 - a) * -20}deg)`;
-  fx(w, l, 1.15, L - 0.5, { dy: 0, blur: 22, base: `translateX(${110}px)` });
-}
-function sceneEnd(id, line1, line2, small) {
-  return `<div class="scene" id="${id}">
-    <div class="orb abs" id="${id}o" style="left:600px;top:330px;width:170px;height:170px">${cMark(86)}</div>
-    <div class="abs word" id="${id}w" style="left:810px;top:358px;font-size:118px">cercana<span class="dot">.</span></div>
-    <p class="abs" id="${id}t" style="left:0;right:0;top:560px;text-align:center;font-size:44px;color:#334155">${line1}</p>
-    <div class="abs" id="${id}u" style="left:0;right:0;top:660px;text-align:center"><span style="display:inline-block;padding:16px 44px;border-radius:999px;border:2px solid #1E3A7B;font-size:36px;font-weight:600;color:#1E3A7B;background:rgba(255,255,255,.6)">${line2}</span></div>
-    <p class="abs cap" id="${id}s" style="left:0;right:0;top:770px;text-align:center;font-size:28px">${small}</p>
-  </div>`;
-}
-function renderEnd(id, l) {
-  fx($("#" + id + "o"), l, 0.1, null, { dy: 0, scale: 0.6 }); fx($("#" + id + "w"), l, 0.35, null, { dy: 0, blur: 20 });
-  fx($("#" + id + "t"), l, 0.9, null); fx($("#" + id + "u"), l, 1.3, null); fx($("#" + id + "s"), l, 1.7, null);
-}
-function sceneConfirmed(id, title, sub, bgShot) {
-  return `<div class="scene" id="${id}">
-    ${bgShot ? `<div class="shot" id="${id}bg" style="left:260px;top:120px;width:1400px;opacity:.0"><img src="${bgShot}"/></div>` : ""}
-    <div class="orb abs" id="${id}o" style="left:830px;top:300px;width:260px;height:260px;background:radial-gradient(circle at 35% 30%,#fff 0%,#DDF3E6 40%,#5BC48A 75%,#16964A 100%)">${svgCheck("#fff", 120)}</div>
-    <h2 class="abs word" id="${id}h" style="left:0;right:0;top:610px;text-align:center;font-size:86px">${title}</h2>
-    <p class="abs" id="${id}s" style="left:0;right:0;top:720px;text-align:center;font-size:38px;color:#475569">${sub}</p>
-  </div>`;
-}
-function renderConfirmed(id, l, L) {
-  const bg = $("#" + id + "bg"); if (bg) { bg.style.opacity = 0.18 * P(l, 0, 0.6) * (1 - ease((l - (L - 0.5)) / 0.5)); bg.style.filter = "blur(10px)"; }
-  fx($("#" + id + "o"), l, 0.05, L - 0.5, { dy: 0, scale: 0.5, d: 0.6 }); fx($("#" + id + "h"), l, 0.4, L - 0.5); fx($("#" + id + "s"), l, 0.75, L - 0.5);
-}
-function sceneBenefits(id, items, shot, isPhone) {
-  return `<div class="scene" id="${id}">
-    ${isPhone ? `<div class="phone" id="${id}d" style="left:300px;top:110px;width:400px"><img src="${shot}"/></div>`
-              : `<div class="shot" id="${id}d" style="left:120px;top:200px;width:980px"><img src="${shot}"/></div>`}
-    ${items.map((x, i) => `<div class="abs" id="${id}p${i}" style="left:1190px;top:${330 + i * 130}px"><span class="pill" id="${id}q${i}">${x}</span></div>`).join("")}
-  </div>`;
-}
-function renderBenefits(id, l, L, n, phone) {
-  fx($("#" + id + "d"), l, 0.05, L - 0.5, { dy: 40, base: phone ? "perspective(1600px) rotateY(16deg) rotateX(4deg)" : "perspective(2000px) rotateY(18deg) rotateX(6deg)" });
-  for (let i = 0; i < n; i++) {
-    fx($("#" + id + "p" + i), l, 0.3 + i * 0.12, L - 0.5, { dy: 20 });
-    const on = l > 0.7 + i * 0.75; $("#" + id + "q" + i).classList.toggle("on", on);
-  }
-}
-function scenePeople(id, people, word) {
-  return `<div class="scene" id="${id}">
-    <svg class="abs" id="${id}line" width="1920" height="1080" style="left:0;top:0"><path id="${id}path" d="M520 520 C 760 300, 1160 300, 1400 520" fill="none" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 18" opacity=".55"/><circle id="${id}dot" r="12" fill="#1D4ED8"/></svg>
-    ${people.map((p, i) => `<div class="avc" id="${id}a${i}" style="left:${p.x}px;top:${p.y}px;width:${p.s}px;height:${p.s}px"><img src="${p.src}"/></div><div class="label" id="${id}l${i}" style="left:${p.x}px;width:${p.s}px;top:${p.y + p.s + 30}px">${p.label}</div>`).join("")}
-    <div class="abs kin" id="${id}k" style="left:0;right:0;top:860px;text-align:center;font-size:84px">${word}</div>
-  </div>`;
-}
-function renderPeople(id, l, L, n, kinAt) {
-  for (let i = 0; i < n; i++) { fx($("#" + id + "a" + i), l, 0.1 + i * 0.35, L - 0.5, { dy: 0, scale: 0.7, d: 0.9 }); fx($("#" + id + "l" + i), l, 0.5 + i * 0.35, L - 0.5, { dy: 12 }); }
-  const path = $("#" + id + "path"), dot = $("#" + id + "dot"), len = path.getTotalLength();
-  const k = P(l, 1.1, 1.6); const pt = path.getPointAtLength(len * k);
-  dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
-  $("#" + id + "line").style.opacity = P(l, 0.9, 0.5) * (1 - ease((l - (L - 0.5)) / 0.5));
-  fx($("#" + id + "k"), l, kinAt, L - 0.5, { dy: 0, blur: 26, scale: 1.04 });
-}
+// ---------- shared ----------
+// Rings spread from the blue dot of the wordmark: "cercana" means nearby.
+const rings = (id) => [0, 1, 2].map((i) => `<div class="abs round" id="${id}g${i}" style="border:4px solid var(--blue);transform:translate(-50%,-50%)"></div>`).join("");
+const pulse = (id, l, at) => { const d = $(id + "w").querySelector(".dot"), s = $(id + "w").offsetHeight;
+  const x = d.offsetLeft + d.offsetWidth * .5 + $(id + "w").offsetLeft, y = $(id + "w").offsetTop + s * .8;
+  [0, 1, 2].forEach((i) => { const k = clamp((l - at - i * .8) / 3.6), g = $(id + "g" + i); g.style.left = x + "px"; g.style.top = y + "px"; g.style.width = g.style.height = 1900 * eo(k) + "px"; g.style.opacity = k > 0 ? .3 * (1 - k) : 0; }); };
+const meet = { html: (id) => `${rings(id)}<div class="abs word" id="${id}w" style="left:0;right:0;top:430px;text-align:center;font-size:210px">${L("Meet", "Conozca")} cercana<span class="dot">.</span></div>`,
+  r: (id, l) => { show(id + "w", l, 0.1, { d: 0.7 }); pulse(id, l, 0.7); } };
+const end = (line, cta, small) => ({ html: (id) => `${rings(id)}
+    <div class="abs word" id="${id}w" style="left:0;right:0;top:270px;text-align:center;font-size:200px">cercana<span class="dot">.</span></div>
+    <p class="abs" id="${id}l" style="left:0;right:0;top:530px;text-align:center;font-size:60px;font-weight:500;letter-spacing:-.02em">${line}</p>
+    <div class="abs" id="${id}c" style="left:0;right:0;top:670px;text-align:center"><span class="pill" style="height:96px;padding:0 56px;font-size:44px;font-weight:600;background:var(--blue);color:#fff">${cta}</span></div>
+    <p class="abs" id="${id}s" style="left:0;right:0;top:830px;text-align:center;font-size:36px;color:var(--muted)">${small}</p>`,
+  r: (id, l) => { show(id + "w", l, 0.1); show(id + "l", l, 0.9); show(id + "c", l, 1.5); show(id + "s", l, 2.0); pulse(id, l, 0.5); } });
+// A phone on brand blue, in place of a portrait.
+const phone = (id, inner) => `<div class="abs" id="${id}f" style="left:130px;top:140px;width:640px;height:800px;border-radius:36px;overflow:hidden;background:var(--blue)">
+    <div class="abs round" style="left:-180px;top:-60px;width:1000px;height:1000px;border:3px solid rgba(255,255,255,.18)"></div><div class="abs round" style="left:-20px;top:100px;width:680px;height:680px;border:3px solid rgba(255,255,255,.18)"></div>
+    <div class="abs" id="${id}ph" style="left:95px;top:70px;width:450px;height:900px;border-radius:56px;background:var(--bg);padding:44px 28px;box-shadow:0 30px 80px -20px rgba(8,20,70,.6)"><div style="padding-left:10px">${wordmark(52)}</div>${inner}</div></div>`;
+const phoneIn = (id, l) => { show(id + "f", l, 0.05, { dy: 0 }); $(id + "ph").style.transform = `translateY(${90 * (1 - P(l, 0.15, 1))}px)`; };
 
-// ---------- map scenes (real photos on a real Miami map) ----------
-const photo = (k) => `photos/${k}.jpg`;
-function mapFrame(id, inner) {
-  return `<div class="shot" id="${id}m" style="left:150px;top:90px;width:1620px;height:900px">
-      <img src="photos/map.jpg" style="width:1920px;height:1080px;max-width:none;margin:-90px 0 0 -150px;filter:saturate(.6) brightness(1.03)"/>
-      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(243,246,251,.0),rgba(231,238,253,.35))"></div>
-      ${inner}</div>`;
-}
-const pin = (id, k, x, y, s, ring = "#fff") => `<div class="avc" id="${id}" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;box-shadow:0 18px 40px -16px rgba(15,30,80,.55),0 0 0 6px ${ring}"><img src="${photo(k)}"/></div>`;
+const attribution = `<span class="abs" style="right:18px;bottom:12px;font-size:18px;color:#6b7480;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:6px">Esri, HERE, Garmin, © OpenStreetMap contributors</span>`;
+const map = (id) => `<img id="${id}map" src="photos/map.jpg" style="position:absolute;left:560px;top:0;width:1920px;height:1080px"/>`;
+const zoom = (id, l) => { $(id + "map").style.transform = `scale(${1.03 + 0.006 * l})`; };
 
-let SCENES = [];
-if (VID === "agency") {
-  // caregivers around the client (map-local coords; client at 810,450)
-  const CG = [["c1", 470, 250], ["c2", 1150, 220], ["c3", 330, 560], ["xio", 1080, 660], ["c4", 1300, 470], ["c5", 600, 740], ["c6", 1240, 760], ["c7", 560, 380], ["c8", 900, 200], ["c9", 1450, 280]];
-  SCENES = [
-    { html: sceneOrb("s0"), r: (l, L) => renderOrb("s0", l, L) },
-    { html: `<div class="scene" id="s1">${mapFrame("s1", `
-        <div id="s1ring" style="position:absolute;left:810px;top:450px;width:0;height:0;border-radius:50%;border:3px solid rgba(29,78,216,.5);background:rgba(29,78,216,.06);transform:translate(-50%,-50%)"></div>
-        ${CG.map(([k, x, y], i) => pin("s1g" + i, k, x, y, 96)).join("")}
-        ${CG.map(([k, x, y], i) => `<span id="s1v${i}" style="position:absolute;left:${x + 26}px;top:${y + 22}px;width:26px;height:26px;border-radius:50%;background:#16964A;border:4px solid #fff;opacity:0"></span>`).join("")}
-        ${pin("s1cl", "client", 810, 450, 150, "#1D4ED8")}
-        <div class="chip" id="s1cll" style="position:absolute;left:700px;top:545px;font-weight:600">Sr. G. · HHA · Tue 8a</div>`)}
-        <div class="chip abs" id="s1t1" style="left:90px;top:170px"><span style="width:14px;height:14px;border-radius:50%;background:#1D4ED8"></span>Not on your roster yet</div>
-        <div class="chip abs" id="s1t2" style="left:1480px;top:150px">${svgCheck("#16964A", 28)} Credentials verified</div>
-        <div class="chip abs" id="s1t3" style="left:1470px;top:880px"><span style="width:14px;height:14px;border-radius:50%;background:#16964A"></span>Available now · nearby</div>
-      </div>`,
-      r: (l, L) => { fx($("#s1m"), l, 0.05, L - 0.5, { dy: 40, base: "perspective(2600px) rotateX(10deg)" });
-        const rr = P(l, 0.6, 2.4); const ring = $("#s1ring"); ring.style.width = ring.style.height = 1300 * rr + "px"; ring.style.opacity = (1 - rr) * 0.9 + 0.1;
-        fx($("#s1cl"), l, 0.3, null, { dy: 0, scale: 0.6 }); fx($("#s1cll"), l, 0.6, null, { dy: 10 });
-        CG.forEach((c, i) => { fx($("#s1g" + i), l, 0.9 + i * 0.22, null, { dy: 0, scale: 0.4, d: 0.5, blur: 8 }); $("#s1v" + i).style.opacity = P(l, 1.3 + i * 0.22, 0.3); });
-        fx($("#s1t1"), l, 1.6, L - 0.5); fx($("#s1t2"), l, 2.6, L - 0.5); fx($("#s1t3"), l, 3.6, L - 0.5); } },
-    { html: `<div class="scene" id="s2">
-        <div class="phone" id="s2p" style="left:300px;top:90px;width:430px;height:900px;padding:40px 28px">
-          <p class="cap" style="text-align:center">Cercana · text message</p>
-          <div id="s2m1" style="margin-top:36px;background:#EEF1F5;border-radius:28px;border-bottom-left-radius:8px;padding:22px 26px;font-size:27px;line-height:1.35">Cercana: Turno HHA en Northside, mar 8a–2p, $18–20/h. Responde <b>1</b> para aceptar.</div>
-          <div id="s2m2" style="margin:24px 0 0 auto;width:fit-content;background:#1D4ED8;color:#fff;border-radius:28px;border-bottom-right-radius:8px;padding:20px 30px;font-size:30px;font-weight:600">1</div>
-          <div id="s2m3" style="margin-top:24px;background:#EEF1F5;border-radius:28px;border-bottom-left-radius:8px;padding:22px 26px;font-size:27px;line-height:1.35">¡Confirmado! Te enviamos la dirección.</div>
-        </div>
-        <div class="abs" style="left:860px;top:300px;display:flex;gap:28px" id="s2row">${["Text", "App", "English", "Español"].map((x, i) => `<span class="pill" id="s2q${i}">${x}</span>`).join("")}</div>
-        <div class="chip abs" id="s2s" style="left:860px;top:500px;padding:14px 28px 14px 14px;font-size:28px"><img src="${photo("xio")}" style="width:72px;height:72px;border-radius:50%"/><span><b style="font-weight:600">Xiomara R.</b> said yes first<span class="cap" style="display:block">Offers to others closed automatically</span></span></div>
-      </div>`,
-      r: (l, L) => { fx($("#s2p"), l, 0.05, L - 0.5, { dy: 60, base: "perspective(1800px) rotateY(14deg)" }); fx($("#s2row"), l, 0.4, L - 0.5, { dy: 20 });
-        const hi = Math.floor(Math.max(0, l - 0.9) / 0.6); [0, 1, 2, 3].forEach((i) => $("#s2q" + i).classList.toggle("on", hi === i || (hi >= 4 && (i === 0 || i === 3))));
-        fx($("#s2m1"), l, 0.8, null, { dy: 16, blur: 0 }); fx($("#s2m2"), l, L - 2.4, null, { dy: 16, blur: 0 }); fx($("#s2m3"), l, L - 1.8, null, { dy: 16, blur: 0 }); fx($("#s2s"), l, L - 2.2, L - 0.5); } },
-    { html: `<div class="scene" id="s3">
-        ${pin("s3a", "xio", 560, 430, 230)}${pin("s3b", "client", 1360, 430, 230)}
-        <div class="orb abs" id="s3o" style="left:860px;top:300px;width:200px;height:200px;background:radial-gradient(circle at 35% 30%,#fff 0%,#DDF3E6 40%,#5BC48A 75%,#16964A 100%)">${svgCheck("#fff", 96)}</div>
-        <h2 class="abs word" id="s3h" style="left:0;right:0;top:620px;text-align:center;font-size:86px">Covered within minutes</h2>
-        <p class="abs" id="s3s" style="left:0;right:0;top:730px;text-align:center;font-size:38px;color:#475569">Xiomara R. → Sr. G. · family notified</p>
-      </div>`,
-      r: (l, L) => { fx($("#s3a"), l, 0.05, L - 0.5, { dy: 0, scale: 0.7, base: `translateX(${80 * (1 - P(l, 0.05, 0.9))}px)` }); fx($("#s3b"), l, 0.05, L - 0.5, { dy: 0, scale: 0.7, base: `translateX(${-80 * (1 - P(l, 0.05, 0.9))}px)` });
-        fx($("#s3o"), l, 0.35, L - 0.5, { dy: 0, scale: 0.5, d: 0.6 }); fx($("#s3h"), l, 0.6, L - 0.5); fx($("#s3s"), l, 0.95, L - 0.5); } },
-    { html: sceneBenefits("s4", ["More caregivers", "Faster coverage", "Fewer calls"], "shots/today.png", false), r: (l, L) => renderBenefits("s4", l, L, 3, false) },
-    { html: sceneEnd("s5", "Home care shifts, covered close by.", "cercana.ai", "For agencies · the first 50 get 6 months free"), r: (l) => renderEnd("s5", l) },
-  ];
+const SHIFT = `<div class="row" style="justify-content:space-between"><span style="font-size:30px;color:var(--muted)">Northside</span>%P%</div><p style="font-size:50px;font-weight:600;letter-spacing:-.03em;margin-top:16px">HHA · ${L("Tue", "mar")} 8a–2p</p><p class="meta" style="font-size:36px">$18–20/h</p>`;
+
+let S;
+if (VID.startsWith("agency")) {
+  const LIST = [["Daniel S.", L("Working that day", "Trabaja ese día")], ["Rosa V.", L("No answer", "No contesta")], ["Yanelis M.", L("Too far away", "Vive muy lejos")]];
+  const NEAR = [[1130, 170], [1560, 130], [1690, 420], [960, 520], [1100, 830], [1480, 850], [1735, 740]];
+  const YES = [["Odalys F.", L("HHA · 0.8 mi · Spanish", "HHA · 0.8 mi · Español")], ["Niurka D.", L("HHA · 1.2 mi · English, Spanish", "HHA · 1.2 mi · Inglés, español")], ["Gisela N.", L("HHA · 1.7 mi · English", "HHA · 1.7 mi · Inglés")]];
+  S = [meet,
+    { html: (id) => `<h1 class="abs" id="${id}h" style="left:130px;top:340px;width:760px">${L("A caregiver<br/>calls out.", "Un cuidador<br/>no puede ir.")}</h1>
+        <p class="abs sub" id="${id}p" style="left:134px;top:560px;width:700px;font-size:44px">${L("And you're stuck with the same short list.", "Y usted se queda con la misma lista de siempre.")}</p>
+        <div class="abs card" id="${id}c" style="left:1000px;top:120px;width:790px;padding:38px 44px">${SHIFT.replace("%P%", pill(L("Call-out", "Ausencia"), "var(--redbg)", "var(--red)"))}</div>
+        ${LIST.map(([n, m], i) => `<div class="abs card row" id="${id}r${i}" style="left:1000px;top:${400 + i * 190}px;width:790px;height:166px;padding:0 36px"><div style="filter:grayscale(1)">${avatar(n, 112)}</div><div><div class="name">${n}</div><div class="meta">${m}</div></div><span style="margin-left:auto;font-size:44px;color:#A3ABB6">✕</span></div>`).join("")}`,
+      r: (id, l) => { show(id + "h", l, 0.15); show(id + "c", l, 0.3); show(id + "p", l, 2.2); LIST.forEach((_, i) => show(id + "r" + i, l, 1.9 + i * 0.4)); } },
+    { html: (id) => `${map(id)}<div class="abs" style="inset:0;background:linear-gradient(90deg,#F6F7F9 0%,#F6F7F9 32%,rgba(246,247,249,0) 62%)"></div>
+        <div class="abs round" id="${id}ring" style="left:1360px;top:500px;border:4px solid rgba(29,78,216,.55);background:rgba(29,78,216,.08);transform:translate(-50%,-50%)"></div>
+        <div class="abs round" id="${id}s" style="left:1322px;top:462px;width:76px;height:76px;background:var(--blue);border:9px solid #fff;box-shadow:0 14px 34px -10px rgba(15,20,27,.5)"></div>
+        <div class="abs" id="${id}sl" style="left:1230px;top:560px;width:260px;text-align:center"><span class="pill" style="background:#fff;box-shadow:0 14px 34px -14px rgba(15,20,27,.4)">${L("Your shift", "Su turno")}</span></div>
+        ${NEAR.map(([x, y], i) => `<div class="pin" id="${id}n${i}" style="left:${x - 82}px;top:${y - 82}px">${person(150)}<span class="tick">${check("#fff", 28)}</span></div>`).join("")}
+        <h1 class="abs" id="${id}h" style="left:130px;top:270px;width:720px">${L("Verified caregivers nearby", "Cuidadores verificados cerca")}</h1>
+        <p class="abs" id="${id}p" style="left:134px;top:490px;width:660px;font-size:50px;line-height:1.25;font-weight:500;letter-spacing:-.02em;color:var(--blue)">${L("who aren't on your<br/>roster yet", "que todavía no están<br/>en su lista")}</p>${attribution}`,
+      r: (id, l) => { zoom(id, l); show(id + "h", l, 0.5); show(id + "p", l, 2.6); show(id + "s", l, 0.2, { dy: 0, s: .5 }); show(id + "sl", l, 0.35);
+        const k = P(l, 0.5, 2.8), g = $(id + "ring"); g.style.width = g.style.height = 960 * k + "px"; g.style.opacity = P(l, 0.5, 0.4);
+        NEAR.forEach((_, i) => show(id + "n" + i, l, 1.1 + i * 0.3, { dy: 0, s: .5, d: .45 })); } },
+    { html: (id) => `<h1 class="abs" id="${id}h" style="left:130px;top:100px;width:1660px">${L("Offers by text, in English or Spanish", "Ofertas por texto, en inglés o español")}</h1>
+        ${[["Odalys F.", "Turno HHA en Northside, mar 8a–2p, $18–20/h. Responde <b>1</b> si te interesa o <b>2</b> para pasar."], ["Gisela N.", "HHA shift in Northside, Tue 8a–2p, $18–20/h. Reply <b>1</b> if you're interested or <b>2</b> to pass."]].map(([n, m], i) => `
+        <div class="abs card" id="${id}c${i}" style="left:${130 + i * 850}px;top:300px;width:810px;height:580px;padding:40px 44px"><div class="row">${avatar(n, 130)}<div><div class="name">${n}</div><div class="meta">${L("Text message", "Mensaje de texto")}</div></div></div>
+          <div class="in" id="${id}i${i}" style="margin-top:34px">${m}</div><div class="out" id="${id}o${i}" style="margin-top:26px">1</div></div>`).join("")}`,
+      r: (id, l) => { show(id + "h", l, 0.15); [0, 1].forEach((i) => { show(id + "c" + i, l, 0.3 + i * .15); show(id + "i" + i, l, 0.9 + i * 0.9); show(id + "o" + i, l, 4.6 + i * 0.6); }); } },
+    { html: (id) => `<h1 class="abs" id="${id}h" style="left:130px;top:300px;width:720px"><span style="color:var(--blue)">${L("Within minutes,", "En minutos,")}</span><br/>${L("see who's interested", "vea a quién<br/>le interesa")}</h1>
+        <p class="abs sub" id="${id}p" style="left:134px;top:640px;width:640px;font-size:44px">${L("You choose who to talk to.", "Usted elige con quién hablar.")}</p>
+        ${YES.map(([n, m], i) => `<div class="abs card row" id="${id}r${i}" style="left:940px;top:${140 + i * 270}px;width:850px;height:240px;padding:0 40px">${avatar(n, 164)}<div><div class="name" style="font-size:42px">${n}</div><div class="meta">${m}</div><div style="margin-top:16px">${pill(check("#16964A", 28) + L("Interested", "Le interesa"), "var(--okbg)", "var(--ok)")}</div></div></div>`).join("")}
+        <span class="pill abs" id="${id}b" style="left:1556px;top:230px;background:var(--blue);color:#fff;font-weight:600">${L("Message", "Mensaje")}</span>`,
+      r: (id, l) => { show(id + "h", l, 0.15); YES.forEach((_, i) => show(id + "r" + i, l, 0.5 + i * 0.55)); show(id + "p", l, 2.7); show(id + "b", l, 2.9, { s: .2 }); $(id + "r0").style.borderColor = l > 2.9 ? "#1D4ED8" : ""; $(id + "r0").style.boxShadow = l > 2.9 ? "0 0 0 3px #1D4ED8" : ""; } },
+    { html: (id) => `${phone(id, `<div class="round" style="margin:64px auto 0;width:170px;height:170px;background:var(--okbg);display:grid;place-items:center">${check("#16964A", 92)}</div>
+          <p style="margin-top:34px;text-align:center;font-size:44px;font-weight:600;letter-spacing:-.03em">${L("You're connected", "Ya están en contacto")}</p>
+          <div class="card" style="margin-top:36px;padding:26px 28px;border-radius:26px"><div class="name" style="font-size:34px">Odalys F.</div><div class="meta" style="font-size:28px">HHA · 0.8 mi</div><div class="meta" style="font-size:28px">Northside · ${L("Tue", "mar")} 8a–2p</div></div>`)}
+        <h1 class="abs" id="${id}h" style="left:880px;top:200px;width:920px">${L("You still hire<br/>and schedule.", "Usted contrata<br/>y programa.")}</h1>
+        <p class="abs sub" id="${id}p" style="left:884px;top:420px;width:700px;font-size:44px">${L("In your own system, the way you always have.", "En su propio sistema, como siempre.")}</p>
+        <div class="abs card row" id="${id}c" style="left:880px;top:640px;width:900px;padding:40px 44px"><span class="round" style="width:92px;height:92px;background:var(--soft);display:grid;place-items:center;flex:none">${check("#1D4ED8", 48)}</span><div><div class="name" style="font-size:42px">${L("Cercana finds and connects", "Cercana busca y conecta")}</div><div class="meta" style="font-size:34px">${L("The right person, faster", "La persona indicada, más rápido")}</div></div></div>`,
+      r: (id, l) => { phoneIn(id, l); show(id + "h", l, 0.3); show(id + "p", l, 1.7); show(id + "c", l, 3.7); } },
+    end(L("Shifts covered, close by.", "Turnos cubiertos, cerca de usted."), "cercana.ai", L("For home care agencies · the first 50 get 6 months free", "Para agencias de cuidado en casa · las primeras 50 reciben 6 meses gratis"))];
 } else {
-  const AG = [["Sunrise Home Health", 430, 230], ["Bayside Care Partners", 1190, 210], ["Golden Years Home Care", 300, 640], ["Northside Home Health", 1150, 640], ["Coral Care Services", 760, 790], ["Palm Home Aides", 1250, 410]];
-  const bld = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M8 8h3M8 12h3M8 16h3M2 21h20"/></svg>`;
-  SCENES = [
-    { html: sceneOrb("s0"), r: (l, L) => renderOrb("s0", l, L) },
-    { html: `<div class="scene" id="s1">${mapFrame("s1", `
-        <svg width="1620" height="900" style="position:absolute;left:0;top:0">${AG.map(([n, x, y], i) => `<path id="s1ln${i}" d="M810 450 L ${x} ${y}" stroke="#1D4ED8" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity="0"/>`).join("")}</svg>
-        ${AG.map(([n, x, y], i) => `<div class="chip" id="s1a${i}" style="position:absolute;left:${x - 40}px;top:${y - 36}px;font-weight:500"><span style="width:52px;height:52px;border-radius:16px;background:#E7EEFD;display:grid;place-items:center">${bld}</span>${n}</div>`).join("")}
-        ${pin("s1me", "maria", 810, 450, 170, "#1D4ED8")}
-        <div class="chip" id="s1mel" style="position:absolute;left:715px;top:555px;font-weight:600">María L. · HHA</div>`)}
-        <div class="chip abs" id="s1t1" style="left:90px;top:160px">One profile · every agency near you</div>
-        <div class="chip abs" id="s1t2" style="left:1290px;top:870px"><span style="width:14px;height:14px;border-radius:50%;background:#16964A"></span>Sunrise Home Health viewed your profile</div>
-      </div>`,
-      r: (l, L) => { fx($("#s1m"), l, 0.05, L - 0.5, { dy: 40, base: "perspective(2600px) rotateX(10deg)" });
-        fx($("#s1me"), l, 0.3, null, { dy: 0, scale: 0.6 }); fx($("#s1mel"), l, 0.6, null, { dy: 10 });
-        AG.forEach((a, i) => { const k = P(l, 0.9 + i * 0.3, 0.6); $("#s1ln" + i).setAttribute("opacity", (0.55 * k).toFixed(2)); fx($("#s1a" + i), l, 1.0 + i * 0.3, null, { dy: 14, scale: 0.85, d: 0.5 }); });
-        fx($("#s1t1"), l, 1.4, L - 0.5); fx($("#s1t2"), l, L - 1.8, L - 0.5); } },
-    { html: `<div class="scene" id="s2">
-        <div class="phone" id="s2p" style="left:1220px;top:60px;width:420px"><img src="shots/c-home.png"/></div>
-        <div class="card abs" id="s2m" style="left:220px;top:250px;width:780px;padding:30px 34px;font-size:32px;line-height:1.4"><span class="cap" style="display:block;margin-bottom:10px">Cercana · text message</span>New shift near you: HHA · Northside · Tue 8a–2p<br/><b style="color:#1D4ED8;font-weight:600">$18–20/h · 1.5 mi</b> · Reply 1 to accept</div>
-        <div class="abs" id="s2row" style="left:220px;top:540px;display:flex;gap:24px"><span class="pill" id="s2q0">Pay up front</span><span class="pill" id="s2q1">Distance up front</span></div>
-        <div class="abs" id="s2r" style="left:900px;top:440px;background:#1D4ED8;color:#fff;border-radius:28px;border-bottom-right-radius:8px;padding:20px 34px;font-size:34px;font-weight:600">1</div>
-        <div class="chip abs" id="s2ok" style="left:220px;top:680px;font-size:30px">${svgCheck("#16964A", 34)} The shift is yours. Address sent by text.</div>
-      </div>`,
-      r: (l, L) => { fx($("#s2p"), l, 0.05, L - 0.5, { dy: 60, base: "perspective(1800px) rotateY(-16deg) rotateX(4deg)" }); fx($("#s2m"), l, 0.4, L - 0.5, { dy: 24 }); fx($("#s2row"), l, 1.0, L - 0.5, { dy: 20 });
-        $("#s2q0").classList.toggle("on", l > 1.8); $("#s2q1").classList.toggle("on", l > 2.5); fx($("#s2r"), l, L - 2.6, L - 0.5, { dy: 16, blur: 0 }); fx($("#s2ok"), l, L - 1.9, L - 0.5); } },
-    { html: sceneBenefits("s3", ["More agencies", "More shifts", "No applying one by one"], "shots/c-shifts.png", true), r: (l, L) => renderBenefits("s3", l, L, 3, true) },
-    { html: `<div class="scene" id="s4">
-        <div class="phone" id="s4p" style="left:300px;top:60px;width:420px"><img src="shots/c-docs.png"/></div>
-        <div class="abs kin" id="s4k" style="left:880px;top:250px;font-size:92px;line-height:1.05">Private until<br/><span style="color:#1D4ED8">you share.</span></div>
-        <div class="chip abs" id="s4c1" style="left:880px;top:540px">${svgCheck("#16964A", 30)} You choose who sees your documents</div>
-        <div class="chip abs" id="s4c2" style="left:880px;top:640px">${svgCheck("#16964A", 30)} Your number stays private</div>
-        <div class="chip abs" id="s4c3" style="left:880px;top:740px"><b style="color:#1D4ED8;font-weight:600;font-size:30px">$0</b> Free for caregivers, always</div>
-      </div>`,
-      r: (l, L) => { fx($("#s4p"), l, 0.05, L - 0.5, { dy: 60, base: "perspective(1800px) rotateY(16deg) rotateX(4deg)" }); fx($("#s4k"), l, 0.4, L - 0.5, { dy: 0, blur: 24 });
-        fx($("#s4c1"), l, 1.0, L - 0.5); fx($("#s4c2"), l, 2.4, L - 0.5); fx($("#s4c3"), l, 3.8, L - 0.5); } },
-    { html: sceneEnd("s5", "Free for caregivers, always.", "Join free · cercana.ai", "One profile. Every agency near you."), r: (l) => renderEnd("s5", l) },
-  ];
+  const AG = [["Sunrise Home Health", 1010, 130], ["Bayside Care Partners", 1430, 270], ["Northside Home Health", 1400, 760], ["Golden Years Home Care", 960, 900]];
+  S = [meet,
+    { html: (id) => `${map(id)}<div class="abs" style="inset:0;background:linear-gradient(90deg,#F6F7F9 0%,#F6F7F9 32%,rgba(246,247,249,0) 62%)"></div>
+        <svg class="abs" width="1920" height="1080" style="left:0;top:0">${AG.map(([n, x, y], i) => `<path id="${id}l${i}" d="M1330 520 L${x + 180} ${y + 45}" stroke="#1D4ED8" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round"/>`).join("")}</svg>
+        <div class="pin" id="${id}m" style="left:1190px;top:380px">${person(270)}<span class="tick" style="width:66px;height:66px;right:8px;bottom:8px">${check("#fff", 38)}</span></div>
+        ${AG.map(([n, x, y], i) => `<div class="abs card row" id="${id}a${i}" style="left:${x}px;top:${y}px;white-space:nowrap;padding:18px 30px 18px 20px;gap:18px;border-radius:26px;font-size:32px;font-weight:600">${bld(50)}${n}</div>`).join("")}
+        <h1 class="abs" id="${id}h" style="left:130px;top:230px;width:760px">One profile.<br/>Agencies in your area find you.</h1>
+        <div class="abs" id="${id}p" style="left:130px;top:640px">${pill("No applying one by one", "var(--blue)", "#fff").replace("height", "h").replace('style="', 'style="height:80px;font-size:38px;padding:0 40px;')}</div>${attribution}`,
+      r: (id, l) => { zoom(id, l); show(id + "h", l, 0.3); show(id + "m", l, 0.2, { dy: 0, s: .4 }); AG.forEach((_, i) => { show(id + "a" + i, l, 1.6 + i * .45); $(id + "l" + i).style.opacity = .7 * P(l, 1.8 + i * .45, .5); }); show(id + "p", l, 4.0); } },
+    { html: (id) => `<h1 class="abs" id="${id}h" style="left:130px;top:250px;width:760px">Shifts that fit,<br/>by text</h1>
+        <div class="abs row" style="left:130px;top:500px;gap:22px"><div id="${id}q0">${pill("Pay up front", "var(--soft)", "var(--blue)")}</div><div id="${id}q1">${pill("Distance up front", "var(--soft)", "var(--blue)")}</div></div>
+        <p class="abs sub" id="${id}p" style="left:134px;top:630px;width:640px;font-size:44px">Interested? Reply 1.</p>
+        <div class="abs card" id="${id}c" style="left:950px;top:160px;width:840px;height:690px;padding:44px 48px"><div class="row">${avatar("Niurka D.", 130)}<div><div class="name">Niurka D.</div><div class="meta">Text from Cercana</div></div></div>
+          <div class="in" id="${id}i" style="margin-top:36px;font-size:38px">New shift near you: HHA in Northside, Tue 8a–2p.<br/><b id="${id}b" style="font-weight:600">$18–20/h · 1.5 miles away.</b><br/>Reply <b>1</b> if you're interested or <b>2</b> to pass.</div><div class="out" id="${id}o" style="margin-top:30px;font-size:46px">1</div></div>`,
+      r: (id, l) => { show(id + "h", l, 0.15); show(id + "c", l, 0.3); show(id + "i", l, 0.9); show(id + "q0", l, 2.7); show(id + "q1", l, 3.4); $(id + "b").style.color = l > 2.7 ? "#1D4ED8" : ""; show(id + "p", l, 5.1); show(id + "o", l, 6.0); } },
+    { html: (id) => `${phone(id, `<img src="shots/c-offer.png" style="display:block;width:394px;margin-top:26px"/>`)}
+        <h1 class="abs" id="${id}h" style="left:880px;top:170px;width:920px">The agency<br/>reaches out.<br/><span id="${id}d" style="color:var(--blue)">You decide.</span></h1>
+        <div class="abs card" id="${id}c" style="left:880px;top:560px;width:900px;padding:38px 42px"><div class="row" style="gap:20px">${bld(56)}<div class="name">Sunrise Home Health</div></div><div class="in" style="margin-top:26px;font-size:36px">Hi Niurka, thanks for your reply! Do you have a few minutes to talk today?</div></div>`,
+      r: (id, l) => { phoneIn(id, l); show(id + "h", l, 0.2); $(id + "d").style.opacity = P(l, 2.0, .5); show(id + "c", l, 0.7); } },
+    { html: (id) => `<h1 class="abs" id="${id}h" style="left:130px;top:260px;width:760px">Your number stays private.</h1>
+        <p class="abs sub" id="${id}p" style="left:134px;top:490px;width:660px;font-size:44px">You choose who sees your documents.</p>
+        <div class="abs card" id="${id}c" style="left:950px;top:170px;width:840px;padding:44px 48px"><div class="name" style="font-size:42px">My documents</div><div class="meta">Shared with Sunrise Home Health</div>
+          ${["HHA license", "CPR certificate", "Physical exam", "Photo ID"].map((d, i) => `<div class="row" style="justify-content:space-between;height:126px;border-top:1px solid var(--line);${i ? "" : "margin-top:32px"}"><span style="font-size:38px;font-weight:500">${d}</span><span class="abs2" id="${id}s${i}" style="width:108px;height:62px;border-radius:99px;background:#CBD1D9;padding:6px;flex:none"><span id="${id}k${i}" style="display:block;width:50px;height:50px;border-radius:50%;background:#fff"></span></span></div>`).join("")}</div>`,
+      r: (id, l) => { show(id + "h", l, 0.15); show(id + "c", l, 0.3); show(id + "p", l, 2.4); [0, 1, 2].forEach((i) => { const k = P(l, 2.6 + i * .4, .3); $(id + "s" + i).style.background = k > .5 ? "#1D4ED8" : "#CBD1D9"; $(id + "k" + i).style.transform = `translateX(${46 * k}px)`; }); } },
+    { html: (id) => `<h1 class="abs" id="${id}h" style="left:0;right:0;top:400px;text-align:center;font-size:150px">Free for caregivers.</h1><h1 class="abs" id="${id}p" style="left:0;right:0;top:580px;text-align:center;font-size:150px;color:var(--blue)">Always.</h1>`,
+      r: (id, l) => { show(id + "h", l, 0.2); show(id + "p", l, 1.7); } },
+    end("One profile. Agencies in your area.", "Join at cercana.ai", "Free for caregivers, always")];
 }
-$("#stage").innerHTML = SCENES.map((s) => s.html).join("");
+$("stage").innerHTML = S.map((s, i) => `<div class="scene" id="s${i}">${s.html("s" + i)}</div>`).join("");
 
+const X = 0.35; // cross-fade: the next scene fades in over the previous one
 window.__DURATION = T.total;
-window.__render = function (t) {
-  // drifting background
-  $("#b1").style.transform = `translate(${-200 + 160 * Math.sin(t * 0.18)}px, ${-260 + 120 * Math.cos(t * 0.15)}px)`;
-  $("#b2").style.transform = `translate(${1250 + 140 * Math.cos(t * 0.14)}px, ${480 + 110 * Math.sin(t * 0.2)}px)`;
-  $("#b3").style.transform = `translate(${700 + 200 * Math.sin(t * 0.11 + 1)}px, ${-120 + 140 * Math.sin(t * 0.17)}px)`;
-  SCENES.forEach((s, i) => {
-    const [a, b] = T.scenes[i]; const el = $("#s" + i); const vis = t >= a && (i === SCENES.length - 1 || t < b);
-    el.style.opacity = vis ? 1 : 0; if (vis) s.r(t - a, b - a);
-  });
-};
+window.__render = (t) => S.forEach((s, i) => {
+  const [a, b] = T.scenes[i], last = i === S.length - 1, on = t >= a && (last || t < b + X), e = $("s" + i);
+  e.style.display = on ? "" : "none";
+  if (on) { e.style.opacity = i ? clamp((t - a) / X) : 1; s.r("s" + i, t - a, b - a); }
+});
 window.__render(0);
+// ?poster=1: the opening shot with room under the wordmark for the homepage play button.
+if (new URLSearchParams(location.search).has("poster")) { window.__render(2.6); $("s0w").style.top = "250px"; pulse("s0", 2.6, 0.7); }
 </script>
 </body>
 </html>

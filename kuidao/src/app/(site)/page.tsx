@@ -19,6 +19,7 @@ import { PricingCards } from "@/components/pricing-cards";
 import { ButtonLink } from "@/components/ui/button";
 import { BookDemo } from "@/components/home/book-demo";
 import { HeroTimeline } from "@/components/home/hero-timeline";
+import { IntroVideo } from "@/components/home/intro-video";
 import { LiveStatus } from "@/components/home/live-status";
 import { ProductClips, type Clip } from "@/components/home/product-clips";
 import { SectionLabel } from "@/components/home/section-label";
@@ -167,6 +168,17 @@ export default async function Home() {
       </section>
 
       <Ticker items={ticker} />
+
+      {/* Agency video */}
+      <section id="video">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <h2 className="mx-auto max-w-3xl text-center font-display text-4xl tracking-tight">Meet Cercana in under a minute.</h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-muted">Reach verified caregivers nearby who aren&apos;t on your roster yet.</p>
+          <div className="mx-auto mt-10 max-w-5xl">
+            <IntroVideo />
+          </div>
+        </div>
+      </section>
 
       {/* Product bento */}
       <section id="product" className="border-y border-line bg-surface">
