@@ -167,8 +167,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <Ticker items={ticker} />
-
       {/* Agency video */}
       <section id="video">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -179,6 +177,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <Ticker items={ticker} />
 
       {/* Product bento */}
       <section id="product" className="border-y border-line bg-surface">
