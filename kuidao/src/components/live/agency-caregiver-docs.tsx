@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Eye, FileCheck2, Lock, Send } from "lucide-react";
+import { Eye, FileCheck2, Lock, MessageSquare, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { docByKey, type Requirement } from "@/lib/documents";
@@ -50,7 +50,12 @@ export function AgencyCaregiverDocs({
         subtitle={`${have} of your ${required.length} required documents shared with you`}
         action={
           conn === "connected" ? (
-            <Badge tone="ok">Connected</Badge>
+            <span className="flex flex-wrap items-center justify-end gap-2">
+              <Badge tone="ok">Connected</Badge>
+              <ButtonLink size="sm" href={`/app/messages?with=${caregiverId}`}>
+                <MessageSquare className="size-4" /> Message {firstName}
+              </ButtonLink>
+            </span>
           ) : conn === "requested" ? (
             <Badge tone="info">Request sent</Badge>
           ) : (

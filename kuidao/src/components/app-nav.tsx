@@ -16,7 +16,7 @@ import { useModKey } from "@/components/command-palette";
 const open = SHIFTS.filter((s) => s.status !== "filled").length;
 
 /** The signed-in agency user. Absent in the public demo. */
-export type Account = { email: string; name: string | null; agency: string; role: "owner" | "scheduler"; status: string; openShifts: number };
+export type Account = { email: string; name: string | null; agency: string; role: "owner" | "scheduler"; status: string; openShifts: number; unread: number };
 
 export const APP_NAV = [
   { href: "/app", label: "Today", icon: Home },
@@ -33,7 +33,7 @@ const openSearch = () => window.dispatchEvent(new Event("cercana:command"));
 
 function navFor(account?: Account) {
   if (!account) return APP_NAV;
-  const nav = APP_NAV.map((n) => (n.href === "/app/shifts" ? { ...n, count: account.openShifts } : n.href === "/app/messages" ? { ...n, count: 0 } : n));
+  const nav = APP_NAV.map((n) => (n.href === "/app/shifts" ? { ...n, count: account.openShifts } : n.href === "/app/messages" ? { ...n, count: account.unread } : n));
   return [...nav, { href: "/app/team", label: "Team", icon: UserPlus, count: 0 }];
 }
 

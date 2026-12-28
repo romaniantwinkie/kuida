@@ -31,8 +31,8 @@ What's live today:
 | Area | Live | Still sample data |
 |---|---|---|
 | Accounts | Agency sign-up (office + owner), caregiver sign-up, email-code login (no passwords), log out | |
-| Agency console | Today, Shifts (add, edit, fill, cancel) with **ranked real caregivers** per shift, **Find caregivers** by address, **Roster** import + email invites, **Connect** requests, caregiver profiles with **documents vs. your checklist**, Required documents, Team | Messages, Copilot, Compliance log (marked "Sample data") |
-| Caregiver app | Profile, availability, visibility, **connect requests**, **encrypted document vault** (upload, share per agency for 30 days, view log, requests) | Shift offers by text (needs Twilio) |
+| Agency console | Today, Shifts (add, edit, fill, cancel) with **ranked real caregivers** per shift, **Find caregivers** by address, **Roster** import + email invites, **Connect** requests, caregiver profiles with **documents vs. your checklist**, Required documents, Team, **Messages** with connected caregivers | Copilot, Compliance log (marked "Sample data") |
+| Caregiver app | Profile, availability, visibility, **connect requests**, **encrypted document vault** (upload, share per agency for 30 days, view log, requests), **messages** with connected agencies (`/c/messages`, EN/ES) | Shift offers by text (needs Twilio) |
 | Admin | `node scripts/admin.mjs list / approve / suspend` | Admin panel |
 
 **Homepage and UI details (Nov 2026):** hero timeline (call-out → offers → filled), live status line, founding-offer ticker counting real
@@ -58,7 +58,7 @@ Server code lives in `src/server/` (database, sessions, email, server actions); 
 | `/app` | **Agency console**, "Today": overnight brief, KPIs, needs-attention queue with fill chance, activity, week coverage. ⌘K / Ctrl K searches everything |
 | `/app/shifts` · `/app/shifts/[id]` | Shift list → **match board**: explainable scores, hard-rule screening, map, automated outreach waves with auto-backfill |
 | `/app/search` | **Exact-address search** with autocomplete → ranked caregivers on the map |
-| `/app/messages` | Inbox: threads relayed by text, with translation; no phone numbers |
+| `/app/messages` | Inbox: live for signed-in offices, connected caregivers only, shown as written. The signed-out demo shows sample threads |
 | `/app/compliance` | Compliance log: document views, credential checks, blocked offers |
 | `/app/roster` | Roster with search, filters, clickable rows → profile slide-over, CSV import with column mapping and invite tracking |
 | `/app/copilot` | Coordinator copilot (rule-based demo built on the same scoring) |
